@@ -1,0 +1,74 @@
+name: Build pgvector extension
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/pgvector-build.yml"
+      - "internal/db/postgres.go"
+
+env:
+  PG_MAJOR: "17"
+  PGVECTOR_REF: "v0.8.0"
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install matching Postgres dev headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-${{ env.PG_MAJOR }} postgresql-server-dev-${{ env.PG_MAJOR }}
+      - name: Build pgvector
+        run: |
+          git clone --branch ${{ env.PGVECTOR_REF }} --depth 1 https://github.com/pgvector/pgvector.git
+          cd pgvector
+          make PG_CONFIG=/usr/lib/postgresql/${{ env.PG_MAJOR }}/bin/pg_config
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pgvector-linux-amd64
+          path: |
+            pgvector/vector.so
+            pgvector/vector.control
+            pgvector/sql/*.sql
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install matching Postgres dev headers
+        run: brew install postgresql@${{ env.PG_MAJOR }}
+      - name: Build pgvector
+        run: |
+          git clone --branch ${{ env.PGVECTOR_REF }} --depth 1 https://github.com/pgvector/pgvector.git
+          cd pgvector
+          make PG_CONFIG="$(brew --prefix postgresql@${{ env.PG_MAJOR }})/bin/pg_config"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pgvector-darwin-arm64
+          path: |
+            pgvector/vector.dylib
+            pgvector/vector.control
+            pgvector/sql/*.sql
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install matching Postgres dev headers
+        run: choco install postgresql${{ env.PG_MAJOR }} --params '/Password:postgres' -y
+      - name: Build pgvector
+        shell: cmd
+        run: |
+          call "C:\Program Files (x86)\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          git clone --branch %PGVECTOR_REF% --depth 1 https://github.com/pgvector/pgvector.git
+          cd pgvector
+          nmake /F Makefile.win PGROOT="C:\Program Files\PostgreSQL\%PG_MAJOR%"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pgvector-windows-amd64
+          path: |
+            pgvector/vector.dll
+            pgvector/vector.control
+            pgvector/sql/*.sql

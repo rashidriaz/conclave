@@ -19,6 +19,12 @@ const (
 	defaultDBName   = "conclave"
 )
 
+// postgresVersion is pinned explicitly, rather than left to the embedded
+// Postgres library's default, because decision 0011's CI-built pgvector
+// extension must be compiled against this exact version/ABI and rebuilt
+// whenever it changes.
+const postgresVersion = embeddedpostgres.V17
+
 // Instance wraps a running embedded Postgres server.
 type Instance struct {
 	postgres *embeddedpostgres.EmbeddedPostgres
@@ -34,6 +40,7 @@ func Start(dataDir string) (*Instance, error) {
 	}
 
 	cfg := embeddedpostgres.DefaultConfig().
+		Version(postgresVersion).
 		Username(defaultUser).
 		Password(defaultPassword).
 		Database(defaultDBName).

@@ -27,8 +27,9 @@ const postgresVersion = embeddedpostgres.V17
 
 // Instance wraps a running embedded Postgres server.
 type Instance struct {
-	postgres *embeddedpostgres.EmbeddedPostgres
-	port     uint32
+	postgres     *embeddedpostgres.EmbeddedPostgres
+	port         uint32
+	binariesPath string
 }
 
 // Start provisions (on first run) and starts Conclave's own Postgres
@@ -39,6 +40,7 @@ func Start(dataDir string) (*Instance, error) {
 		return nil, fmt.Errorf("create data dir: %w", err)
 	}
 
+	binariesPath := filepath.Join(dataDir, "binaries")
 	cfg := embeddedpostgres.DefaultConfig().
 		Version(postgresVersion).
 		Username(defaultUser).
@@ -47,14 +49,21 @@ func Start(dataDir string) (*Instance, error) {
 		Port(defaultPort).
 		DataPath(filepath.Join(dataDir, "pgdata")).
 		RuntimePath(filepath.Join(dataDir, "runtime")).
-		BinariesPath(filepath.Join(dataDir, "binaries"))
+		BinariesPath(binariesPath)
 
 	pg := embeddedpostgres.NewDatabase(cfg)
 	if err := pg.Start(); err != nil {
 		return nil, fmt.Errorf("start embedded postgres: %w", err)
 	}
 
-	return &Instance{postgres: pg, port: defaultPort}, nil
+	return &Instance{postgres: pg, port: defaultPort, binariesPath: binariesPath}, nil
+}
+
+// BinariesPath returns the directory this instance extracted its Postgres
+// binaries into, for installing matching extension files (e.g. pgvector)
+// alongside them.
+func (i *Instance) BinariesPath() string {
+	return i.binariesPath
 }
 
 // Stop shuts down the embedded Postgres instance.

@@ -18,6 +18,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install matching Postgres dev headers
         run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc --fail https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          sudo sh -c 'echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
           sudo apt-get update
           sudo apt-get install -y postgresql-${{ env.PG_MAJOR }} postgresql-server-dev-${{ env.PG_MAJOR }}
       - name: Build pgvector
@@ -57,7 +60,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install matching Postgres dev headers
-        run: choco install postgresql${{ env.PG_MAJOR }} --params '/Password:postgres' -y
+        shell: pwsh
+        run: |
+          choco install postgresql${{ env.PG_MAJOR }} --params '/Password:postgres' -y
+          if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 3010) { exit $LASTEXITCODE }
       - name: Build pgvector
         shell: cmd
         run: |

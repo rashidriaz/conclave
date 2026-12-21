@@ -3,11 +3,20 @@ package app
 import (
 	"context"
 	"fmt"
+	"log"
+	"os"
+	"path/filepath"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"conclave/internal/db"
 )
 
 // App struct
 type App struct {
-	ctx context.Context
+	ctx  context.Context
+	db   *db.Instance
+	pool *pgxpool.Pool
 }
 
 // New creates a new App application struct
@@ -15,10 +24,46 @@ func New() *App {
 	return &App{}
 }
 
-// Startup is called when the app starts. The context is saved
-// so we can call the runtime methods
+// Startup is called when the app starts. The context is saved so we can
+// call the runtime methods, and Conclave's own embedded Postgres instance
+// is provisioned, has pgvector installed if a CI-built release is present
+// alongside the binary, and is migrated.
 func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
+
+	dataDir, err := os.UserConfigDir()
+	if err != nil {
+		log.Printf("startup: resolve user config dir: %v", err)
+		return
+	}
+	dataDir = filepath.Join(dataDir, "conclave")
+
+	instance, err := db.Start(dataDir)
+	if err != nil {
+		log.Printf("startup: start embedded postgres: %v", err)
+		return
+	}
+	a.db = instance
+
+	if execPath, err := os.Executable(); err == nil {
+		pgvectorDir := filepath.Join(filepath.Dir(execPath), "resources", "pgvector")
+		if _, statErr := os.Stat(pgvectorDir); statErr == nil {
+			if err := db.InstallExtension(instance.BinariesPath(), pgvectorDir); err != nil {
+				log.Printf("startup: install pgvector extension: %v", err)
+			}
+		}
+	}
+
+	pool, err := instance.Pool(ctx)
+	if err != nil {
+		log.Printf("startup: open connection pool: %v", err)
+		return
+	}
+	a.pool = pool
+
+	if err := db.Migrate(ctx, pool); err != nil {
+		log.Printf("startup: migrate: %v", err)
+	}
 }
 
 // Greet returns a greeting for the given name

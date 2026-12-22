@@ -1,0 +1,455 @@
+.doc-graph {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.doc-graph__breadcrumb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.doc-graph__back {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  padding: 0;
+}
+
+.doc-graph__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.doc-graph__heading-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.doc-graph__key {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.doc-graph__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.doc-graph__main-agent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+  border-radius: 999px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.doc-graph__jira-link {
+  font-size: var(--font-size-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-3);
+  text-decoration: none;
+  color: var(--color-text-muted);
+}
+
+.doc-graph__plan,
+.doc-graph__agents,
+.doc-graph__chat,
+.doc-graph__documents,
+.doc-graph__activity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+.doc-graph__section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.doc-graph__section-title {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.doc-graph__section-subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-1);
+}
+
+.doc-graph__count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.doc-graph__checkbox {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-border);
+  background: transparent;
+  color: var(--color-primary-contrast);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.doc-graph__checkbox--done {
+  background: var(--color-primary);
+  border: none;
+}
+
+.doc-graph__task-done {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.doc-graph__mono {
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.doc-graph__divider {
+  height: 1px;
+  background: var(--color-border);
+}
+
+.doc-graph__ticket-tests {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.doc-graph__test-row {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.doc-graph__test-mark--pass {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.doc-graph__test-mark--pending {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.doc-graph__empty {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.doc-graph__agent-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.doc-graph__agent-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  min-width: 160px;
+}
+
+.doc-graph__agent-node--active {
+  border-color: var(--color-primary);
+}
+
+.doc-graph__agent-node-name {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.doc-graph__agent-node-status {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.doc-graph__logs {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  line-height: 1.7;
+}
+
+.doc-graph__logs-title {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-2);
+}
+
+.doc-graph__log-time {
+  color: var(--color-text-muted);
+}
+
+.doc-graph__chat-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.doc-graph__chat-filters {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.doc-graph__chat-filter {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border: none;
+  border-radius: 999px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.doc-graph__chat-filter--active {
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  color: var(--color-primary);
+}
+
+.doc-graph__chat-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.doc-graph__chat-messages {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.doc-graph__consult {
+  align-self: center;
+  width: 92%;
+  border: 1px dashed var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.doc-graph__consult-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.doc-graph__consult-footer {
+  color: var(--color-text-muted);
+}
+
+.doc-graph__muted {
+  color: var(--color-text-muted);
+}
+
+.doc-graph__message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.doc-graph__message--user {
+  align-items: flex-end;
+}
+
+.doc-graph__message--agent {
+  align-items: flex-start;
+}
+
+.doc-graph__message-who {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.doc-graph__bubble {
+  max-width: 460px;
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.doc-graph__message--user .doc-graph__bubble {
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+.doc-graph__composer {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.doc-graph__composer-caption {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.doc-graph__composer-row {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.doc-graph__composer-input {
+  flex: 1;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  padding: var(--space-2) var(--space-3);
+}
+
+.doc-graph__composer-input:disabled {
+  opacity: 0.5;
+}
+
+.doc-graph__composer-send {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.doc-graph__composer-send:disabled {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.doc-graph__document-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.doc-graph__document-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.doc-graph__document-column-title {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.doc-graph__document-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+
+.doc-graph__document-card--test {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.doc-graph__activity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.doc-graph__activity-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.doc-graph__activity-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  margin-top: var(--space-1);
+  flex: 0 0 6px;
+}
+
+.doc-graph__activity-text {
+  font-size: var(--font-size-sm);
+}
+
+.doc-graph__activity-time {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

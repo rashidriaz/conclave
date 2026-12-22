@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 
@@ -15,10 +16,22 @@ import (
 )
 
 const (
-	defaultPort   = 55432
 	defaultUser   = "conclave"
 	defaultDBName = "conclave"
 )
+
+// freePort asks the OS for an unused TCP port on localhost. Each Instance
+// gets its own port rather than a fixed one, so two instances (e.g. two
+// packages' tests started in parallel processes) never race to bind the
+// same port.
+func freePort() (uint32, error) {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return 0, fmt.Errorf("find free port: %w", err)
+	}
+	defer l.Close()
+	return uint32(l.Addr().(*net.TCPAddr).Port), nil
+}
 
 // passwordFile holds this installation's generated Postgres password, so
 // other local users can't connect using a password shared across every
@@ -97,13 +110,18 @@ func Start(dataDir string) (*Instance, error) {
 		return nil, fmt.Errorf("load postgres password: %w", err)
 	}
 
+	port, err := freePort()
+	if err != nil {
+		return nil, err
+	}
+
 	binariesPath := filepath.Join(dataDir, "binaries")
 	cfg := embeddedpostgres.DefaultConfig().
 		Version(postgresVersion).
 		Username(defaultUser).
 		Password(password).
 		Database(defaultDBName).
-		Port(defaultPort).
+		Port(port).
 		DataPath(filepath.Join(dataDir, "pgdata")).
 		RuntimePath(filepath.Join(dataDir, "runtime")).
 		BinariesPath(binariesPath)
@@ -113,7 +131,7 @@ func Start(dataDir string) (*Instance, error) {
 		return nil, fmt.Errorf("start embedded postgres: %w", err)
 	}
 
-	return &Instance{postgres: pg, port: defaultPort, password: password, binariesPath: binariesPath}, nil
+	return &Instance{postgres: pg, port: port, password: password, binariesPath: binariesPath}, nil
 }
 
 // BinariesPath returns the directory this instance extracted its Postgres

@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-24, PR #49 — Search component: magnifier icon, clear button, controlled-only; 7 tests, 4
+  Storybook stories (controlled wrapper), light/dark screenshots. **CV-24 (Core form components)
+  is now complete** — Checkbox, Textarea, RadioGroup, Select, Search, one PR each.
 - CV-24, PR #48 — Select component: disabled placeholder option, helper/error states; 7 tests,
   4 Storybook stories, light/dark screenshots. Fourth of CV-24's form-component batch (Search is
   the last one left).

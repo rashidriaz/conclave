@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-29, PR #67 — Document Graph screen: 5-tab ticket detail view (Plan/Agents/
+  Chat/Documents/Activity), composed from Tabs/Table/Avatar/Badge. 8 tests,
+  1 Storybook story, light/dark screenshots.
 - CV-28, PR #66 — Planning screen: Jira summary + acceptance criteria, local
   sub-task proposal, and a scripted agent-chat panel with a Claude/Codex picker,
   mirroring the design export's own demo behavior. 8 tests, 1 Storybook story,

@@ -42,6 +42,10 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-25, PR #53 — Toast component: `ToastProvider`/`useToast()`, auto-dismiss (default 4s,
+  0=persistent), stacking, severity-based ARIA role; 9 tests (fake timers), 1 interactive
+  Storybook story, light/dark screenshots. Fourth of CV-25's feedback-component batch (Modal is
+  the last one left).
 - CV-25, PR #52 — Tooltip component: hover/focus-triggered, 4 placements, no positioning
   library; 6 tests, 4 Storybook stories, light/dark screenshots. Third of CV-25's
   feedback-component batch (Toast, Modal still to come).

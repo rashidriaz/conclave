@@ -1,0 +1,226 @@
+.roles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.roles__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.roles__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.roles__subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-1);
+  max-width: 640px;
+}
+
+.roles__new-button {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.roles__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.roles__card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.roles__card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.roles__card-name {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.roles__card-scope {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+  border-radius: 999px;
+  padding: var(--space-1) var(--space-2);
+}
+
+.roles__permission-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.roles__permission {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.roles__permission-mark {
+  flex: 0 0 auto;
+  min-width: 14px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.roles__permission-mark--allowed {
+  color: var(--color-success);
+}
+
+.roles__permission-mark--denied {
+  color: var(--color-danger);
+}
+
+.roles__permission-mark--gated {
+  color: #b45309;
+}
+
+:root[data-theme="dark"] .roles__permission-mark--gated {
+  color: #fbbf24;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .roles__permission-mark--gated {
+    color: #fbbf24;
+  }
+}
+
+.roles__footnote {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.roles__dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.roles__method-toggle {
+  display: flex;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 2px;
+}
+
+.roles__method-button {
+  flex: 1;
+  background: transparent;
+  color: var(--color-text-muted);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.roles__method-button--active {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+.roles__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.roles__field-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.roles__file-drop {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.roles__file-name {
+  font-size: var(--font-size-sm);
+  font-family: var(--font-mono);
+}
+
+.roles__file-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.roles__choose-file {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+}
+
+.roles__dialog-cancel {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+
+.roles__dialog-confirm {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.roles__dialog-confirm:disabled {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}

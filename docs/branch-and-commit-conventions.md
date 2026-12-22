@@ -5,6 +5,11 @@ there), rewritten native for Conclave's current Go-only state - no
 Node/husky/commitlint dependency, since this repo has no `package.json`
 yet. See Issue #20.
 
+Tasks are tracked in the Notion "Conclave" project's Tickets database
+(ticket id `CV-<n>`), not GitHub Issues, as of the Notion switch
+(ticket CV-18). PRs #21-#31 predate the switch and keep their GitHub
+`#<issue>`-numbered branches - grandfathered, not renamed.
+
 ## Setup (once per clone)
 
 ```
@@ -16,22 +21,26 @@ Points git at `.githooks/` and makes the hook scripts executable.
 ## Branch names
 
 ```
-<type>/<issue>-<slug>
+<type>/CV-<id>-<slug>
 ```
 
 - `type`: one of `feat fix docs style refactor perf test build ci chore revert`.
-- `issue`: the GitHub issue number this branch closes.
+- `id`: the Notion Tickets database's `CV-<id>` for this work.
 - `slug`: lowercase, kebab-case.
 
-Examples: `feat/6-git-worktree`, `docs/2-pgvector-gate-blocker`,
-`fix/9-correct-the-login-redirect`.
+Examples: `feat/CV-11-git-worktree`, `docs/CV-6-pgvector-gate-blocker`,
+`fix/CV-24-correct-the-login-redirect`.
 
 `main`, `develop`, `release/*` and `hotfix/*` are protected and exempt.
+
+Legacy branches opened before the Notion switch (PRs #21-#31) keep their
+bare `<type>/<issue>-<slug>` GitHub-issue form - grandfathered, not
+renamed; the hooks still accept that pattern on those specific branches.
 
 ## Commits and PR titles
 
 ```
-<type>(<scope>)[!]: #<issue> <subject>
+<type>(<scope>)[!]: CV-<id> <subject>
 ```
 
 - `scope` (optional): one of this repo's actual packages/areas - `db`,
@@ -39,23 +48,24 @@ Examples: `feat/6-git-worktree`, `docs/2-pgvector-gate-blocker`,
   concern - `ci`, `docs`, `deps`, `migrations`, `tests`, `release`,
   `version`. Add to this list (`.githooks/lib/rules.sh`'s
   `KNOWN_SCOPES_RE`) when a real new area shows up.
-- `feat`/`fix` subjects must carry a `#<issue>` tag - on a
-  `<type>/<issue>-<slug>` branch the commit-msg hook inserts it
-  automatically if missing; add it by hand on any other branch.
+- `feat`/`fix` subjects must carry a `CV-<id>` tag - on a
+  `<type>/CV-<id>-<slug>` branch the commit-msg hook inserts it
+  automatically if missing; add it by hand on any other branch. A legacy
+  `<type>/<issue>-<slug>` branch still auto-tags with `#<issue>`.
 - A `!` (breaking) header must be explained by a body or
   `BREAKING CHANGE:` footer.
 - A hand-written `revert:` commit must name the sha it reverts.
 - `release/*` and `hotfix/*` branches are exempt from the scope and
-  `#<issue>` rules - those branches ship a snapshot of commits already
+  ticket-tag rules - those branches ship a snapshot of commits already
   scoped and ticketed on the branch they came from.
 
 Examples:
 
 ```
-feat(git): #6 add worktree sync
-fix(api): #4 close the SSE stream on shutdown
+feat(git): CV-11 add worktree sync
+fix(api): CV-9 close the SSE stream on shutdown
 chore(ci): tidy imports
-docs: #2 record the pgvector CI-build decision
+docs: CV-6 record the pgvector CI-build decision
 ```
 
 ## Hooks

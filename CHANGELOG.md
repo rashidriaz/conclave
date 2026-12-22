@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-25, PR #52 — Tooltip component: hover/focus-triggered, 4 placements, no positioning
+  library; 6 tests, 4 Storybook stories, light/dark screenshots. Third of CV-25's
+  feedback-component batch (Toast, Modal still to come).
 - CV-25, PR #51 — Alert component: 4 variants, severity-based ARIA role (alert vs status),
   optional dismiss button; 7 tests, 6 Storybook stories, light/dark screenshots. Second of
   CV-25's feedback-component batch (Toast, Modal, Tooltip still to come).

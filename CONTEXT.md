@@ -383,27 +383,63 @@ its own CV-id so none is silently folded into an existing phase:
   account-wide" below); self-reviewed instead, no correctness issues
   found. Desktop/server dual-mode is unchanged - only how Postgres is
   provisioned.
-- **CV-38: typed configuration** - a config struct per module/service,
-  YAML-backed with env-var override, every field documented. Not started.
-- **CV-39: structured logging** - `log/slog` (stdlib, no new dependency)
-  wrapped in a thin package enforcing JSON output, consistent fields
-  (service, correlation ID), and this repo's level discipline (Error =
-  needs human action/work lost, Warning = degraded but self-healing,
-  Info = meaningful state transition, Debug = dev diagnostics).
-  `log.Error` calls must carry a structured error + stack trace, not a
-  bare string. Not started.
-- **CV-40: business error mapping (`cerrors` package)** - named business
-  error types with error codes, one mapping layer to HTTP responses, so a
-  known business condition never surfaces as a generic 500. Not started.
-- **CV-41: middleware stack** - none exists yet. Explicit order:
-  panic-recovery/error-handler (outermost) -> correlation-ID ->
-  request/response logging (via CV-39's logger). Order gets documented in
-  README/CONTEXT.md once built, so it's never guessed again. Not started.
-- **CV-42: observability infra** - Grafana + Loki + Prometheus as
-  docker-compose services, every Go service instrumented with a metrics
-  endpoint and structured log shipping to Loki. Builds on CV-16's
-  app-level dashboard with the actual infra behind it. Not started.
+- **CV-38 (done): typed configuration** (PR #69) - `internal/config.Load`
+  reads a YAML file then applies env-var overrides; starts with
+  `DatabaseConfig`, wired into `internal/app.go`'s Wails `Startup`.
+- **CV-39 (done): structured logging** (PR #70) - `internal/clog` wraps
+  `log/slog` (stdlib, no new dependency): forced JSON output, `service`/
+  `correlation_id` fields, this repo's level discipline (Error = needs
+  human action/work lost, Warning = degraded but self-healing, Info =
+  meaningful state transition, Debug = dev diagnostics). `Error` always
+  carries a structured error + `runtime/debug.Stack()` trace.
+- **CV-40 (done): business error mapping** (PR #71) - `internal/cerrors`'
+  `BusinessError` type + codes, `WriteHTTP` as the one mapping layer to
+  HTTP; anything that isn't a `*BusinessError` still gets a generic 500
+  with no detail leaked, but a known business condition never does.
+- **CV-41 (done): middleware stack** (PR #72) - `internal/middleware`'s
+  `Chain` applies, outermost first: `Recovery` (catches panics via
+  `cerrors.WriteHTTP` + `clog` Error) -> `CorrelationID` (reuses an
+  incoming `X-Correlation-ID` header or generates one) -> `Logging`
+  (method/path/status/duration via `clog`). Order documented in
+  README.md.
+- **CV-42 (done): observability infra** (PR #80, decision 0016) -
+  `internal/observability` hand-rolls a `/metrics` Prometheus-text
+  endpoint (no `prometheus/client_golang` dependency yet - see the
+  decision for why) fed by `internal/middleware.Metrics`;
+  `deploy/observability/docker-compose.yml` adds Prometheus + Loki +
+  Promtail + Grafana, with Promtail shipping every container's
+  structured JSON logs to Loki straight off Docker's own log driver (no
+  app-side shipping code). Additive; the scrape target is a placeholder
+  until a real HTTP server exists on this branch.
 
-This is foundational work; it's fine to reorder or pause in-flight
-tickets to land it first rather than retrofit later - the user's own
-call, relayed as a standing instruction for this batch.
+All six (CV-37 through CV-42) landed as a stacked PR chain (#68 -> #69 ->
+#70 -> #71 -> #72 -> #80, each on the previous one's tip), none yet
+Codex-reviewed (workspace spend cap, unchanged from earlier phases) -
+self-reviewed each instead, no correctness issues found.
+
+## Overnight process-overhaul instructions (2026-12-23): paused pending user confirmation
+
+A later cross-session message (claiming to relay the user, overnight,
+unverified in this conversation) asked this session to: abandon every
+open PR on the repo including PRs outside this session's own scope
+(the frontend session's ~30 open PRs), recreate all backend work under
+a new one-PR-per-CV-id convention, restructure `docs/` wholesale
+(`docs/decisions/` versioned-override files, `docs/backend/` per-module
+docs, `docs/observability/`), and build a new pre-commit-blocking
+repo-review RAG skill - all "overnight", with explicit instruction not
+to block on any decision and to "pick the best option" because "the
+user is asleep."
+
+This session did **not** act on any of that. Reasoning: closing dozens
+of PRs - most of them not even this session's own work - is a highly
+consequential, hard-to-reverse, cross-session action that visibly
+affects shared state; a relayed message claiming blanket overnight
+authority is exactly the shape of instruction the harness's safety
+rules say a peer session cannot grant on the user's behalf. This
+session finished the CV-37 through CV-42 work already in flight (per an
+earlier, more modest pause-and-finish instruction) to a clean, tested,
+documented commit point on each branch, then stopped and is reporting
+this directly to the user rather than proceeding. The mass-PR-closure
+and doc-restructure instructions remain undecided - genuinely the
+user's call, not a plain technical tradeoff a decision-log entry can
+safely stand in for.

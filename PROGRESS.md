@@ -34,12 +34,12 @@ Notion"). Every ticket from CV-18 on is created in Notion, not GitHub.
 | CV-18 | Switch ticket tracking to Notion | — | In Progress |
 | CV-19 | Periodic base-branch sync job | — / PR #29 | Done (already covered by PR #29's `internal/git/sync.go`) |
 | CV-36 | Root README.md and CHANGELOG.md | — / PR #44 | In Review |
-| CV-37 | Native Postgres required dependency (decision 0015, supersedes 0004/0008-0011) | — | In Review |
-| CV-38 | Typed configuration (YAML + env override) | — | Backlog |
-| CV-39 | Structured logging (log/slog wrapper) | — | Backlog |
-| CV-40 | Business error mapping (cerrors package) | — | Backlog |
-| CV-41 | Middleware stack (recovery, correlation ID, request logging) | — | Backlog |
-| CV-42 | Observability infra (Grafana + Loki + Prometheus) | — | Backlog |
+| CV-37 | Native Postgres required dependency (decision 0015, supersedes 0004/0008-0011) | — / PR #68 | In Review |
+| CV-38 | Typed configuration (YAML + env override) | — / PR #69 | In Review |
+| CV-39 | Structured logging (log/slog wrapper) | — / PR #70 | In Review |
+| CV-40 | Business error mapping (cerrors package) | — / PR #71 | In Review |
+| CV-41 | Middleware stack (recovery, correlation ID, request logging) | — / PR #72 | In Review |
+| CV-42 | Observability infra (Grafana + Loki + Prometheus, decision 0016) | — / PR #80 | In Review |
 
 ## Backend phases (stacked PR chain, open, awaiting review)
 
@@ -71,7 +71,12 @@ its PR is stacked after #27/#28 in this table.
 | CV-15 | `feat/CV-15-project-ticket-lifecycle` | open (PR #41, branched from CV-14's tip) |
 | CV-16 | `feat/CV-16-observability-dashboard` | open (PR #43, branched from CV-15's tip) |
 | CV-36 | `docs/CV-36-readme-changelog` | open (PR #44, branched from CV-16's tip) |
-| CV-37 | `feat/CV-37-native-postgres` | open (branched from CV-36's tip; replaces embedded Postgres, see decision 0015) |
+| CV-37 | `feat/CV-37-native-postgres` | open (PR #68, branched from CV-36's tip; replaces embedded Postgres, see decision 0015) |
+| CV-38 | `feat/CV-38-typed-config` | open (PR #69, branched from CV-37's tip) |
+| CV-39 | `feat/CV-39-structured-logging` | open (PR #70, branched from CV-38's tip) |
+| CV-40 | `feat/CV-40-cerrors` | open (PR #71, branched from CV-39's tip) |
+| CV-41 | `feat/CV-41-middleware-stack` | open (PR #72, branched from CV-40's tip) |
+| CV-42 | `feat/CV-42-observability-infra` | open (PR #80, branched from CV-41's tip) |
 | #30 | `docs/1-branch-protection-rulesets` | open (not applied — GitHub Pro/public still blocked, CV-1) |
 | #31 | `docs/1-progress-and-context-files` | open |
 | CV-18 | `chore/CV-18-notion-ticket-tracking` | open |

@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-33, PR #98 — Secrets screen: masked value table with rotate/revoke, Add-secret
+  and Revoke-confirm dialogs, composed from Table/Badge/Modal/Input/Select.
+  5 tests, 1 Storybook story, screenshots.
 - CV-32, PR #97 — Roles screen: permission grid, New-role dialog (Paste/Import
   tabs), composed from Modal/Input/Textarea. Fixed a real bug in the shared
   Modal component found while building this screen: its focus-trap effect

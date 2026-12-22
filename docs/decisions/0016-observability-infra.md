@@ -1,5 +1,11 @@
 # 0016 — Observability infra: hand-rolled metrics exporter, Docker-log-driven shipping
 
+**Status: proposed — pending user approval.** The decision to add Grafana/Loki/Prometheus is
+user-directed (CV-42); the specific technical choices below (hand-rolled exporter vs.
+`prometheus/client_golang`, Docker-log-driven shipping vs. an app-side Loki client) are this
+session's own engineering judgment, made under the "don't block, log it, discuss in the
+morning" directive, not something the user specified. Revisit on review.
+
 ## Context
 
 CV-42 asks for real infra behind CV-16's app-level dashboard (`internal/metrics`, which

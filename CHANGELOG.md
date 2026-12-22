@@ -1,0 +1,54 @@
+# Changelog
+
+One entry per landed PR, newest first within each section, tagged `CV-<id>` (or the pre-Notion
+`#<issue>` for PRs #12-#32, grandfathered per CONTEXT.md). Status is as of this entry; check
+PROGRESS.md for what's actually merged vs. still open. See CONTEXT.md for the "why" behind any
+of these.
+
+Ownership split (CONTEXT.md "README.md / CHANGELOG.md ownership"): the backend session appends
+its own entries below; the frontend session appends its own in the Frontend section. Neither
+rewrites the other's entries.
+
+## Backend
+
+- CV-16, PR #43 — Phase 10: observability dashboard v1 baseline (`internal/metrics`: token/cost
+  recording, hourly usage + spike detection, peak/off-peak breakdown, downtime gaps,
+  per-provider resource use).
+- CV-15, PR #41 — Phase 9: project/ticket lifecycle & archiving (`internal/lifecycle`:
+  per-project TTL, tar/gzip archive-on-expiry, lazy restore, crash recovery).
+- CV-14, PR #40 — Phase 8: installer & CLI provisioning (`internal/provision`: detect/install
+  claude+codex via npm, Windows WSL distro check).
+- CV-13, PR #39 — Phase 7: HITL approval gate, cross-agent review council, orchestrator-only
+  Jira/Azure DevOps write-back (`internal/hitl`, `internal/review`, `internal/writeback`).
+- CV-12, PR #37 — Phase 6: context assembly + RAG (`internal/retrieval`: bounded-hop CTE graph
+  traversal, local CPU-only embedder, pgvector ranking, token-budget context fill, retention
+  summarization job).
+- CV-18, PR #32 — Switch task tracking from GitHub Issues to Notion (`CV-<id>` convention);
+  `.githooks` updated to require it on new branches.
+- #1, PR #31 — Add PROGRESS.md and CONTEXT.md so any session can resume without chat history.
+- #1, PR #30 — Define main/develop branch-protection rulesets (not yet applied — blocked on a
+  GitHub plan/visibility choice, Issue #1 stays open).
+- #6, PR #29 — Phase 5: git worktree integration (decision 0012) — `internal/git`: per-ticket
+  worktree create/remove, periodic base-branch sync, PR opening, concurrency-warning primitive.
+- #4, PR #28 — Phase 3: internal HTTP+SSE API (CRUD for tickets/sub-tasks/runs).
+- #3, PR #27 — Phase 2: subprocess supervisor core (streaming output, per-account config-dir
+  isolation).
+- #2, PR #26 — Decision 0011: pgvector built in CI, shipped as a bundled extension.
+- #2, PR #25 — Decision 0010: extended pgvector research and recommendation.
+- #2, PR #24 — Decision 0009: pgvector bundle verification result.
+- #2, PR #23 — Decision 0008: Phase 1 pgvector-provisioning gate failed.
+- #2, PR #22 — Phase 1: embedded Postgres wiring, schema migrations, pgvector smoke test.
+- #20, PR #21 — **Merged.** Pre-commit/pre-push hooks and branch/commit conventions.
+
+## Frontend
+
+Frontend session's own entries go here (PRs #33-#38 and onward) — not backfilled by the backend
+session per the ownership split above; ask the frontend session to add them.
+
+## Known gaps affecting every entry above
+
+- Nothing except PR #21 is merged to `develop` yet — every other PR listed is open, stacked by
+  base branch, awaiting review.
+- No CI job runs the pgvector-backed tests (most of the DB-backed tests in every backend PR from
+  Phase 1 on) against the artifact `pgvector-build.yml` produces — they've only run locally with
+  `CONCLAVE_PGVECTOR_DIR` set. Flagged in PROGRESS.md, not yet its own ticket.

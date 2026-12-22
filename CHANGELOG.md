@@ -42,6 +42,11 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-27, PR #65 — Screen-porting begins: ports the Sidebar + Tickets (Main) screen
+  from `design/project/Main.dc.html`. Adds the `AppShell` layout and `TicketBoard`
+  screen (composed from Avatar/Badge/Card/SidebarNav), now the app's real entry
+  point, replacing the Wails greeter scaffold in `App.tsx`. 8 tests, 2 Storybook
+  stories, light/dark screenshots.
 - CV-26, PR #64 — SidebarNav component: labeled nav + items with default/hover/active
   states, `aria-current="page"`, optional count badge; 6 tests, 2 Storybook stories,
   light/dark screenshots. **CV-26 (Data-display components) is now complete** — all 10

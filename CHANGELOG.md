@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-30, PR #84 — Orchestration screen: Table/Graph view toggle, status filters,
+  Spawn-run dialog (3-way mode toggle, HITL switch), composed from
+  Table/Badge/Avatar/Modal/Select. 7 tests, 1 Storybook story, screenshots.
 - **PR convention change** — all previously-open frontend PRs (#33-#67) were closed overnight and
   recreated as 7 consolidated PRs (#73 CV-10, #74 CV-24, #75 CV-25, #76 CV-26, #77 CV-27, #78
   CV-28, #79 CV-29), same content/branches, under a new one-PR-per-Notion-ticket convention (was:

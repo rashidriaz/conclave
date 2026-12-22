@@ -3,3 +3,4 @@ dist
 storybook-static
 *.local
 *.tsbuildinfo
+debug-storybook.log

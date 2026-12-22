@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -14,9 +15,17 @@ import (
 
 // App struct
 type App struct {
-	ctx  context.Context
-	db   *db.Instance
-	pool *pgxpool.Pool
+	ctx context.Context
+
+	// mu guards db, pool and shuttingDown. Wails runs OnStartup
+	// asynchronously, so Shutdown can run concurrently with, or before,
+	// Startup finishes provisioning Postgres; without this lock Shutdown
+	// could read db/pool while Startup is still writing them, or Startup
+	// could publish a now-orphaned instance after Shutdown already ran.
+	mu           sync.Mutex
+	db           *db.Instance
+	pool         *pgxpool.Pool
+	shuttingDown bool
 }
 
 // New creates a new App application struct
@@ -71,19 +80,39 @@ func (a *App) Startup(ctx context.Context) {
 		return
 	}
 
+	a.mu.Lock()
+	if a.shuttingDown {
+		// Shutdown already ran while we were provisioning; don't publish
+		// an instance nobody will stop.
+		a.mu.Unlock()
+		pool.Close()
+		if stopErr := instance.Stop(); stopErr != nil {
+			log.Printf("startup: stop embedded postgres after late shutdown: %v", stopErr)
+		}
+		return
+	}
 	a.db = instance
 	a.pool = pool
+	a.mu.Unlock()
 }
 
 // Shutdown is called when the app is closing. It releases the connection
 // pool and stops Conclave's own embedded Postgres instance so a later
-// launch can bind the same port again.
+// launch can bind the same port again. If Startup is still provisioning,
+// Shutdown marks that it ran so Startup stops what it was starting instead
+// of publishing a now-orphaned instance.
 func (a *App) Shutdown(ctx context.Context) {
-	if a.pool != nil {
-		a.pool.Close()
+	a.mu.Lock()
+	a.shuttingDown = true
+	pool := a.pool
+	instance := a.db
+	a.mu.Unlock()
+
+	if pool != nil {
+		pool.Close()
 	}
-	if a.db != nil {
-		if err := a.db.Stop(); err != nil {
+	if instance != nil {
+		if err := instance.Stop(); err != nil {
 			log.Printf("shutdown: stop embedded postgres: %v", err)
 		}
 	}

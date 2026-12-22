@@ -26,11 +26,19 @@ const (
 const passwordFile = "postgres.password"
 
 // loadOrCreatePassword returns dataDir's persisted password, generating and
-// saving a new random one on first run.
+// saving a new random one on first run. It claims creation with O_EXCL so
+// two processes racing to provision the same dataDir can't each write a
+// different password and one silently lose; the loser's generated password
+// is discarded and it reads the winner's file instead. A stale empty file
+// left by a previous interrupted write is rejected rather than accepted as
+// a valid (and useless) password.
 func loadOrCreatePassword(dataDir string) (string, error) {
 	path := filepath.Join(dataDir, passwordFile)
 
 	if existing, err := os.ReadFile(path); err == nil {
+		if len(existing) == 0 {
+			return "", fmt.Errorf("password file %s is empty (previous write may have been interrupted); remove it to regenerate", path)
+		}
 		return string(existing), nil
 	} else if !os.IsNotExist(err) {
 		return "", fmt.Errorf("read password file: %w", err)
@@ -42,7 +50,21 @@ func loadOrCreatePassword(dataDir string) (string, error) {
 	}
 	password := hex.EncodeToString(buf)
 
-	if err := os.WriteFile(path, []byte(password), 0o600); err != nil {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		if os.IsExist(err) {
+			// Another process won the race and created it first; use theirs.
+			existing, readErr := os.ReadFile(path)
+			if readErr != nil {
+				return "", fmt.Errorf("read password file written by concurrent process: %w", readErr)
+			}
+			return string(existing), nil
+		}
+		return "", fmt.Errorf("create password file: %w", err)
+	}
+	defer f.Close()
+
+	if _, err := f.WriteString(password); err != nil {
 		return "", fmt.Errorf("write password file: %w", err)
 	}
 	return password, nil

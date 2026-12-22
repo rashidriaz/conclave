@@ -48,7 +48,9 @@ describe("DocumentGraphScreen", () => {
   it("renders the ticket header", () => {
     renderScreen();
     expect(screen.getByText(/CNV-104/)).toBeInTheDocument();
-    expect(screen.getByText("CLI spawner: worktree create + billion-context wiring")).toBeInTheDocument();
+    expect(
+      screen.getByText("CLI spawner: worktree create + billion-context wiring"),
+    ).toBeInTheDocument();
     expect(screen.getByText("in progress")).toBeInTheDocument();
   });
 
@@ -60,7 +62,9 @@ describe("DocumentGraphScreen", () => {
 
   it("toggles a sub-task done and updates the count", async () => {
     renderScreen();
-    const checkbox = screen.getByRole("checkbox", { name: /Mark "Worktree spawner for per-task forks" as done/ });
+    const checkbox = screen.getByRole("checkbox", {
+      name: /Mark "Worktree spawner for per-task forks" as done/,
+    });
     await userEvent.click(checkbox);
     expect(screen.getByText("1 of 2 done")).toBeInTheDocument();
     expect(checkbox).toHaveAttribute("aria-checked", "true");
@@ -69,14 +73,20 @@ describe("DocumentGraphScreen", () => {
   it("switches to the Agents tab and shows running agent nodes", async () => {
     renderScreen();
     await userEvent.click(screen.getByRole("tab", { name: "Agents" }));
-    expect(screen.getByRole("button", { name: /Worktree spawner for per-task forks — show logs/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Worktree spawner for per-task forks — show logs/ }),
+    ).toBeInTheDocument();
   });
 
   it("shows live logs when an agent node is clicked", async () => {
     renderScreen();
     await userEvent.click(screen.getByRole("tab", { name: "Agents" }));
-    await userEvent.click(screen.getByRole("button", { name: /Worktree spawner for per-task forks — show logs/ }));
-    expect(screen.getByText("reading ticket requirements...", { exact: false })).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: /Worktree spawner for per-task forks — show logs/ }),
+    );
+    expect(
+      screen.getByText("reading ticket requirements...", { exact: false }),
+    ).toBeInTheDocument();
   });
 
   it("switches to the Documents tab and shows linked requirements", async () => {

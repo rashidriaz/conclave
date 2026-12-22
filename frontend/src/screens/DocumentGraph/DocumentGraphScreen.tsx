@@ -102,17 +102,49 @@ export function DocumentGraphScreen({
   const activeNode = runningTasks.find((t) => t.name === activeAgentNode);
 
   const chatItems: ChatItem[] = [
-    { kind: "message", subtask: tasks[0]?.name ?? "", from: "agent", text: "Forking the worktree before the context payload is wired." },
-    { kind: "message", subtask: tasks[0]?.name ?? "", from: "user", text: "Makes sense. Log the fork path so the sweeper can find orphaned worktrees too." },
-    { kind: "consult", subtask: tasks[1]?.name ?? "", question: "Does passing context by reference still hold once it crosses the worktree boundary?", decision: "Same filesystem in our setup — a path reference is sufficient." },
-    { kind: "message", subtask: tasks[1]?.name ?? "", from: "agent", text: "Confirmed with Codex — reference-passing holds across the worktree boundary." },
+    {
+      kind: "message",
+      subtask: tasks[0]?.name ?? "",
+      from: "agent",
+      text: "Forking the worktree before the context payload is wired.",
+    },
+    {
+      kind: "message",
+      subtask: tasks[0]?.name ?? "",
+      from: "user",
+      text: "Makes sense. Log the fork path so the sweeper can find orphaned worktrees too.",
+    },
+    {
+      kind: "consult",
+      subtask: tasks[1]?.name ?? "",
+      question:
+        "Does passing context by reference still hold once it crosses the worktree boundary?",
+      decision: "Same filesystem in our setup — a path reference is sufficient.",
+    },
+    {
+      kind: "message",
+      subtask: tasks[1]?.name ?? "",
+      from: "agent",
+      text: "Confirmed with Codex — reference-passing holds across the worktree boundary.",
+    },
   ];
   const extraExchange: ChatItem[] = [
-    { kind: "message", subtask: tasks[2]?.name ?? "", from: "user", text: "What happens if the fencing token check itself fails mid-merge?" },
-    { kind: "message", subtask: tasks[2]?.name ?? "", from: "agent", text: "The merge aborts and the ticket branch stays untouched." },
+    {
+      kind: "message",
+      subtask: tasks[2]?.name ?? "",
+      from: "user",
+      text: "What happens if the fencing token check itself fails mid-merge?",
+    },
+    {
+      kind: "message",
+      subtask: tasks[2]?.name ?? "",
+      from: "agent",
+      text: "The merge aborts and the ticket branch stays untouched.",
+    },
   ];
   const allChat = extraSent ? [...chatItems, ...extraExchange] : chatItems;
-  const filteredChat = chatFilter === "all" ? allChat : allChat.filter((m) => m.subtask === chatFilter);
+  const filteredChat =
+    chatFilter === "all" ? allChat : allChat.filter((m) => m.subtask === chatFilter);
 
   const tabs = [
     {
@@ -158,7 +190,9 @@ export function DocumentGraphScreen({
                         {isDone ? "✓" : ""}
                       </button>
                     </TableCell>
-                    <TableCell className={isDone ? "doc-graph__task-done" : ""}>{task.name}</TableCell>
+                    <TableCell className={isDone ? "doc-graph__task-done" : ""}>
+                      {task.name}
+                    </TableCell>
                     <TableCell className="doc-graph__mono">{task.worktree}</TableCell>
                     <TableCell>
                       <Avatar name={task.agentName} size="sm" />
@@ -184,7 +218,11 @@ export function DocumentGraphScreen({
             </div>
             {ticketTests.map((t) => (
               <div key={t.text} className="doc-graph__test-row">
-                <span className={t.passed ? "doc-graph__test-mark--pass" : "doc-graph__test-mark--pending"}>
+                <span
+                  className={
+                    t.passed ? "doc-graph__test-mark--pass" : "doc-graph__test-mark--pending"
+                  }
+                >
                   {t.passed ? "✓" : "○"}
                 </span>
                 {t.text}
@@ -286,13 +324,12 @@ export function DocumentGraphScreen({
                       <div>
                         <span className="doc-graph__muted">Decision:</span> {item.decision}
                       </div>
-                      <div className="doc-graph__consult-footer">scoped call · not a running session</div>
+                      <div className="doc-graph__consult-footer">
+                        scoped call · not a running session
+                      </div>
                     </div>
                   ) : (
-                    <div
-                      key={i}
-                      className={`doc-graph__message doc-graph__message--${item.from}`}
-                    >
+                    <div key={i} className={`doc-graph__message doc-graph__message--${item.from}`}>
                       <div className="doc-graph__message-who">
                         {item.from === "agent" ? mainAgentName : "you"} · {item.subtask}
                       </div>
@@ -360,8 +397,15 @@ export function DocumentGraphScreen({
             <div className="doc-graph__document-column">
               <div className="doc-graph__document-column-title">Tests</div>
               {documentTests.map((t) => (
-                <div key={t.text} className="doc-graph__document-card doc-graph__document-card--test">
-                  <span className={t.passed ? "doc-graph__test-mark--pass" : "doc-graph__test-mark--pending"}>
+                <div
+                  key={t.text}
+                  className="doc-graph__document-card doc-graph__document-card--test"
+                >
+                  <span
+                    className={
+                      t.passed ? "doc-graph__test-mark--pass" : "doc-graph__test-mark--pending"
+                    }
+                  >
                     {t.passed ? "✓" : "○"}
                   </span>
                   {t.text}

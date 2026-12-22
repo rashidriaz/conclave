@@ -121,7 +121,8 @@ per component, theme, screenshots in PR body, no big PR).
 | F24 | Component: Table/TableRow (CV-26) | PR #63 | open |
 | F25 | Component: SidebarNav (CV-26) | PR #64 | open |
 | F26 | Screen: Sidebar + Tickets / Main (CV-27) | PR #65 | open |
-| F27+ | Remaining screen-porting tickets (CV-28 through CV-35) | — | not started |
+| F27 | Screen: Planning (CV-28) | PR #66 | open |
+| F28+ | Remaining screen-porting tickets (CV-29 through CV-35) | — | not started |
 
 Stack order: #33 (scaffold) -> #34 (Storybook) -> #35 (theme) -> #36
 (Button) -> #38 (Input), each based on the previous. Per-PR granularity:

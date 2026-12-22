@@ -14,17 +14,17 @@ Notion"). Every ticket from CV-18 on is created in Notion, not GitHub.
 
 | CV-id | Title | GH issue/PR | Status |
 |-------|-------|--------------|--------|
-| CV-1 | Branch protection rulesets | #1 / PR #30 | In Review |
-| CV-2 | PROGRESS.md and CONTEXT.md | — / PR #31 | In Review |
-| CV-3 | DB foundation | #2 / PR #22 | In Review |
-| CV-4 | Decision 0008: pgvector gate blocker | #2 / PR #23 | In Review |
-| CV-5 | Decision 0009: pgvector bundle verification | #2 / PR #24 | In Review |
-| CV-6 | Decision 0010: pgvector further research | #2 / PR #25 | In Review |
-| CV-7 | Decision 0011: pgvector CI build | #2 / PR #26 | In Review |
-| CV-8 | Subprocess supervisor core | #3 / PR #27 | In Review |
-| CV-9 | HTTP+SSE API | #4 / PR #28 | In Review |
+| CV-1 | Branch protection rulesets | #1 / PR #82 | In Review |
+| CV-2 | PROGRESS.md and CONTEXT.md | — / PR #83 | In Review |
+| CV-3 | DB foundation | #2 / PR #89 | In Review |
+| CV-4 | Decision 0008: pgvector gate blocker | #2 / PR #85 | In Review |
+| CV-5 | Decision 0009: pgvector bundle verification | #2 / PR #86 | In Review |
+| CV-6 | Decision 0010: pgvector further research | #2 / PR #87 | In Review |
+| CV-7 | Decision 0011: pgvector CI build | #2 / PR #88 | In Review |
+| CV-8 | Subprocess supervisor core | #3 / PR #90 | In Review |
+| CV-9 | HTTP+SSE API | #4 / PR #91 | In Review |
 | CV-10 | Frontend rebuild (component library first) | #5 / — | In Progress |
-| CV-11 | Git worktree integration | #6 / PR #29 | In Review |
+| CV-11 | Git worktree integration | #6 / PR #92 | In Review |
 | CV-12 | Phase 6: context assembly + RAG | #7 / PR #37 | In Review |
 | CV-13 | Phase 7: HITL, review council, write-back rule | #8 / PR #39 | In Review |
 | CV-14 | Phase 8: installer & CLI provisioning | #9 / PR #40 | In Review |
@@ -40,6 +40,9 @@ Notion"). Every ticket from CV-18 on is created in Notion, not GitHub.
 | CV-40 | Business error mapping (cerrors package) | — / PR #71 | In Review |
 | CV-41 | Middleware stack (recovery, correlation ID, request logging) | — / PR #72 | In Review |
 | CV-42 | Observability infra (Grafana + Loki + Prometheus, decision 0016) | — / PR #80 | In Review |
+| CV-44 | Backend PR/ticket consolidation (decision 0017) | — / PR #93 | In Review |
+| CV-45 | Backend documentation restructure (docs/backend/, docs/observability/) | — / PR #95 | In Review |
+| CV-46 | Repo-review RAG skill plan (decision 0018, proposed - pending review) | — / PR #96 | In Review |
 
 ## Backend phases (stacked PR chain, open, awaiting review)
 
@@ -55,17 +58,21 @@ commits, despite PR #29's base chain implying otherwise. Don't assume
 `internal/orchestrator` or `internal/api` exist on a branch just because
 its PR is stacked after #27/#28 in this table.
 
+**Renamed under the CV-id PR convention (decision 0017, 2026-12-23):** the ten rows below were
+PRs #22-#31 on the old `<type>/<issue>-<slug>` naming; each was closed and recreated at the same
+commit with a `CV-<id>`-named branch/PR, per the user-directed PR consolidation.
+
 | # | Branch | Status |
 |---|--------|--------|
-| #23 | `docs/2-pgvector-gate-blocker` | open |
-| #24 | `docs/2-pgvector-bundle-verification` | open |
-| #25 | `docs/2-pgvector-further-research` | open |
-| #26 | `docs/2-pgvector-ci-build-decision` | open |
-| #22 | `feat/2-db-foundation` | open |
-| #27 | `feat/3-subprocess-core` | open |
-| #28 | `feat/4-http-sse-api` | open |
-| #29 | `feat/6-git-worktree` | open |
-| CV-12 | `feat/CV-12-context-assembly-rag` | open (PR #37, branched from #29's tip) |
+| CV-4 | `docs/CV-4-pgvector-gate-blocker` | open (PR #85, was #23) |
+| CV-5 | `docs/CV-5-pgvector-bundle-verification` | open (PR #86, was #24) |
+| CV-6 | `docs/CV-6-pgvector-further-research` | open (PR #87, was #25) |
+| CV-7 | `docs/CV-7-pgvector-ci-build-decision` | open (PR #88, was #26) |
+| CV-3 | `feat/CV-3-db-foundation` | open (PR #89, was #22) |
+| CV-8 | `feat/CV-8-subprocess-core` | open (PR #90, was #27) |
+| CV-9 | `feat/CV-9-http-sse-api` | open (PR #91, was #28) |
+| CV-11 | `feat/CV-11-git-worktree` | open (PR #92, was #29) |
+| CV-12 | `feat/CV-12-context-assembly-rag` | open (PR #37, branched from CV-11's old name `feat/6-git-worktree`'s tip) |
 | CV-13 | `feat/CV-13-hitl-review-writeback` | open (PR #39, branched from CV-12's tip) |
 | CV-14 | `feat/CV-14-cli-provisioning` | open (PR #40, branched from CV-13's tip) |
 | CV-15 | `feat/CV-15-project-ticket-lifecycle` | open (PR #41, branched from CV-14's tip) |
@@ -77,8 +84,11 @@ its PR is stacked after #27/#28 in this table.
 | CV-40 | `feat/CV-40-cerrors` | open (PR #71, branched from CV-39's tip) |
 | CV-41 | `feat/CV-41-middleware-stack` | open (PR #72, branched from CV-40's tip) |
 | CV-42 | `feat/CV-42-observability-infra` | open (PR #80, branched from CV-41's tip) |
-| #30 | `docs/1-branch-protection-rulesets` | open (not applied — GitHub Pro/public still blocked, CV-1) |
-| #31 | `docs/1-progress-and-context-files` | open |
+| CV-44 | `docs/CV-44-pr-consolidation` | open (PR #93, branched from CV-42's tip) |
+| CV-45 | `docs/CV-45-backend-docs-restructure` | open (PR #95, branched from CV-44's tip) |
+| CV-46 | `docs/CV-46-repo-review-rag-plan` | open (PR #96, branched from CV-45's tip; plan only) |
+| CV-1 | `docs/CV-1-branch-protection-rulesets` | open (PR #82, was #30; not applied — GitHub Pro/public still blocked) |
+| CV-2 | `docs/CV-2-progress-and-context-files` | open (PR #83, was #31) |
 | CV-18 | `chore/CV-18-notion-ticket-tracking` | open |
 | CV-10 | `feat/CV-10-frontend-scaffold` | open (PR #33, stacked on CV-18) |
 | #21 | `chore/20-pre-commit-pre-push-hooks` | merged |

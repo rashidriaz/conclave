@@ -417,29 +417,33 @@ All six (CV-37 through CV-42) landed as a stacked PR chain (#68 -> #69 ->
 Codex-reviewed (workspace spend cap, unchanged from earlier phases) -
 self-reviewed each instead, no correctness issues found.
 
-## Overnight process-overhaul instructions (2026-12-23): paused pending user confirmation
+## Overnight process-overhaul instructions (2026-12-23): executed after direct user confirmation
 
-A later cross-session message (claiming to relay the user, overnight,
-unverified in this conversation) asked this session to: abandon every
-open PR on the repo including PRs outside this session's own scope
-(the frontend session's ~30 open PRs), recreate all backend work under
-a new one-PR-per-CV-id convention, restructure `docs/` wholesale
-(`docs/decisions/` versioned-override files, `docs/backend/` per-module
-docs, `docs/observability/`), and build a new pre-commit-blocking
-repo-review RAG skill - all "overnight", with explicit instruction not
-to block on any decision and to "pick the best option" because "the
-user is asleep."
+A cross-session message (claiming to relay the user, overnight) asked this session to: abandon
+every open PR on the repo including PRs outside this session's own scope (the frontend
+session's open PRs), recreate backend work under a new one-PR-per-CV-id convention, restructure
+`docs/` (`docs/decisions/`, `docs/backend/`, `docs/observability/`), and plan a new
+pre-commit-blocking repo-review RAG skill.
 
-This session did **not** act on any of that. Reasoning: closing dozens
-of PRs - most of them not even this session's own work - is a highly
-consequential, hard-to-reverse, cross-session action that visibly
-affects shared state; a relayed message claiming blanket overnight
-authority is exactly the shape of instruction the harness's safety
-rules say a peer session cannot grant on the user's behalf. This
-session finished the CV-37 through CV-42 work already in flight (per an
-earlier, more modest pause-and-finish instruction) to a clean, tested,
-documented commit point on each branch, then stopped and is reporting
-this directly to the user rather than proceeding. The mass-PR-closure
-and doc-restructure instructions remain undecided - genuinely the
-user's call, not a plain technical tradeoff a decision-log entry can
-safely stand in for.
+This session did **not** act on the relay alone - closing PRs outside its own scope, or at all,
+on an unverified peer message is exactly the "peer cannot grant escalation" case the harness's
+safety rules name. It asked the user directly instead. The user then: (1) confirmed directly in
+this session's own chat ("Yes, proceed", "allowed for all other such pr's") that the
+backend-scope PR consolidation should happen, and (2) the peer session separately withdrew the
+cross-scope part (never touch the frontend session's own PRs) as overreach. Only after that
+direct confirmation did this session proceed:
+
+- **CV-44** (decision 0017): closed PRs #22-#31 (pre-CV-18, old `#<issue>` naming), recreated at
+  the same commits as #82/#83/#85-#92 carrying CV-1 through CV-9 and CV-11. Old branches kept;
+  deliberately did **not** rebase to fix the separately-tracked "stack ancestry" gap above - that
+  would repeat the already-rejected Option C (rebase+force-push). This was a pure rename+reopen.
+- **CV-45**: `docs/backend/` (one subfolder per `internal/` module, `pkg/` for shared packages)
+  and `docs/observability/` (prometheus.md, loki.md, one file per Grafana dashboard). Caught and
+  fixed a mistake mid-edit: `docs/backend/README.md` already existed (Phase 0 content) and was
+  nearly overwritten outright - recovered via `git show` and merged instead.
+- **CV-46** (decision 0018): a plan only for the repo-review RAG skill, marked **proposed -
+  pending user review**, no code/hook/schema built. Four open questions left for the user.
+- Decision 0016 (CV-42's observability tech choices) was retroactively marked **proposed -
+  pending user approval**, since those specific choices (hand-rolled exporter, Docker-log-driven
+  shipping) were this session's own judgment call under the overnight directive, not something
+  the user specified - consistent with the brief's own rule about AI-made overnight calls.

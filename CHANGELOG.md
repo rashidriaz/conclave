@@ -11,6 +11,10 @@ rewrites the other's entries.
 
 ## Backend
 
+- CV-38 — typed configuration (`internal/config`): a `Config` struct per module (starting with
+  `DatabaseConfig`), loaded from a YAML file with environment-variable override
+  (`CONCLAVE_DATABASE_URL` still wins). `internal/app.go`'s Wails `Startup` now calls
+  `config.Load` instead of reading `os.Getenv` directly.
 - CV-37 — native Postgres required dependency, reverses decisions 0004/0008-0011 (see
   [decision 0015](docs/decisions/0015-native-postgres-required-dependency.md)). Removes
   embedded Postgres and the CI-built-pgvector pipeline; `internal/db.Connect`/

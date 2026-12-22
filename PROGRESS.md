@@ -110,7 +110,8 @@ per component, theme, screenshots in PR body, no big PR).
 | F13 | Component: Tooltip (CV-25) | PR #52 | open |
 | F14 | Component: Toast (CV-25) | PR #53 | open |
 | F15 | Component: Modal (CV-25) | PR #54 | open — **CV-25 complete** |
-| F16+ | CV-26 (Data-display components) | — | not started |
+| F16 | Component: Avatar (CV-26) | PR #55 | open |
+| F17+ | Remaining CV-26 (Table row, Card, Tabs, Filter pills, Pagination, Empty state, Agent chip, Progress/Spinner, Sidebar nav states) | — | not started |
 
 Stack order: #33 (scaffold) -> #34 (Storybook) -> #35 (theme) -> #36
 (Button) -> #38 (Input), each based on the previous. Per-PR granularity:

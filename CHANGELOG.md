@@ -42,6 +42,12 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-32, PR #97 — Roles screen: permission grid, New-role dialog (Paste/Import
+  tabs), composed from Modal/Input/Textarea. Fixed a real bug in the shared
+  Modal component found while building this screen: its focus-trap effect
+  re-stole focus on every keystroke of a controlled field inside the dialog
+  (depended on `[open, onClose]` instead of `[open]`) — also affects CV-30's
+  spawn dialog, now fixed for both. 5 tests, 1 Storybook story, screenshots.
 - CV-31, PR #94 — Run Detail (4 tabs: Overview/Logs/Context/Decisions, HITL-off
   banner) + Sub-task Detail (editable title/description, status picker, assignee
   toggle, comment composer) screens, composed from Badge/Tabs/Input/Textarea.

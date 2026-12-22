@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-25, PR #51 — Alert component: 4 variants, severity-based ARIA role (alert vs status),
+  optional dismiss button; 7 tests, 6 Storybook stories, light/dark screenshots. Second of
+  CV-25's feedback-component batch (Toast, Modal, Tooltip still to come).
 - CV-25, PR #50 — Badge component: 5 semantic variants (neutral/info/warning/success/danger)
   mapped to ticket statuses; 5 tests, 6 Storybook stories, light/dark screenshots. First of
   CV-25's feedback-component batch (Toast, Alert, Modal, Tooltip still to come).

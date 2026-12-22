@@ -11,6 +11,11 @@ rewrites the other's entries.
 
 ## Backend
 
+- CV-41 — middleware stack (`internal/middleware`): `Recovery` (outermost - catches panics,
+  logs at Error, returns a generic 500 via `cerrors.WriteHTTP`), `CorrelationID` (reuses an
+  incoming `X-Correlation-ID` header or generates one), `Logging` (method/path/status/duration
+  via `clog`, tagged with the correlation ID). `Chain` applies all three in that fixed order,
+  documented in README.md so it's never guessed again.
 - CV-40 — business error mapping (`internal/cerrors`): named `BusinessError` type with codes
   (`not_found`, `invalid_input`, `conflict`, `unauthorized`, `forbidden`), constructors
   (`NotFound`/`InvalidInput`/`Conflict`/`Unauthorized`/`Forbidden`/`Wrap`), and `WriteHTTP` - the

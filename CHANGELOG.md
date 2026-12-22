@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-24, PR #45 — Checkbox component: click-anywhere-on-row label, helper/error states; 7 tests,
+  5 Storybook stories, light/dark screenshots. First of CV-24's form-component batch (Select,
+  Radio, Textarea, Search still to come, one per PR).
 - CV-1, PR #42 — Log the README.md/CHANGELOG.md ownership split with the backend session in
   CONTEXT.md.
 - CV-23, PR #38 — Input component: label/helper/error states, `useId()`-generated id, ref

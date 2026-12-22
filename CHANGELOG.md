@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-26, PR #62 — AgentChip component: composes `Avatar` with the agent's name and a
+  color-coded status label (idle/working/blocked/done); 7 tests, 5 Storybook stories,
+  light/dark screenshots.
 - CV-26, PR #61 — Pagination component: first/last/current±1 with ellipsis collapsing,
   Prev/Next, `aria-current="page"`; 7 tests, 2 Storybook stories, light/dark screenshots.
 - CV-26, PR #60 — FilterPills component: multi-select toggle pill group, `role="group"` +

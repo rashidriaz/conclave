@@ -92,11 +92,13 @@ per component, theme, screenshots in PR body, no big PR).
 | F2 | Vitest + React Testing Library + Storybook (a11y + docs addons) | PR #33, #34 | open |
 | F3 | Centralized theme tokens, light/dark/system modes | PR #35 | open |
 | F4 | Component: Button (tests + stories + screenshot) | PR #36 | open |
+| F5 | Component: Input (tests + stories + screenshot) | PR #38 | open |
+| F6+ | Remaining primitives (one PR each — see CONTEXT.md "Component list") | — | not started |
 
 Stack order: #33 (scaffold) -> #34 (Storybook) -> #35 (theme) -> #36
-(Button), each based on the previous. Next component not yet chosen -
-see CONTEXT.md "Component list" for the candidate set.
-| F5+ | Remaining primitives (one PR each — see CONTEXT.md "Component list") | — | not started |
+(Button) -> #38 (Input), each based on the previous. Per-PR granularity:
+one component (occasionally two) per PR, never a batch. Next component
+not yet chosen - see CONTEXT.md "Component list" for the candidate set.
 | L1+ | Layout components (AppShell, PageHeader, Grid/Stack) | — | not started |
 | P1+ | Pages — not started until all of F/L land | — | not started |
 

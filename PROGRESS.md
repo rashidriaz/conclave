@@ -51,6 +51,7 @@ once you delete a merged branch (see CONTEXT.md "PR stacking").
 | #30 | `docs/1-branch-protection-rulesets` | open (not applied — GitHub Pro/public still blocked, CV-1) |
 | #31 | `docs/1-progress-and-context-files` | open |
 | CV-18 | `chore/CV-18-notion-ticket-tracking` | open |
+| CV-10 | `feat/CV-10-frontend-scaffold` | open (PR #33, stacked on CV-18) |
 | #21 | `chore/20-pre-commit-pre-push-hooks` | merged |
 
 Not wired up yet (flagged in their own PRs): `internal/git` and the SSE
@@ -67,8 +68,8 @@ per component, theme, screenshots in PR body, no big PR).
 
 | Step | What | PR | Status |
 |------|------|----|--------|
-| F1 | Scaffold `frontend/`: Vite+React+TS, ESLint (strict), Prettier | — | in progress (WIP stashed, not yet committed — Phase 0 already scaffolded `frontend/` as a Wails default app; adding tooling on top, not replacing it) |
-| F2 | Vitest + React Testing Library + Storybook, wired to CI | — | in progress (Vitest+RTL done in the same WIP; Storybook not started) |
+| F1 | Scaffold `frontend/`: Vite+React+TS, ESLint (strict), Prettier | PR #33 | open — adds tooling on top of Phase 0's existing Wails-generated `frontend/` app, does not replace it |
+| F2 | Vitest + React Testing Library, wired to CI | PR #33 | open (same PR as F1). Storybook not started. |
 | F3 | Centralized theme tokens, light/dark/system modes | — | not started |
 | F4 | Component: Button | — | not started |
 | F5+ | Remaining primitives (one PR each — see CONTEXT.md "Component list") | — | not started |

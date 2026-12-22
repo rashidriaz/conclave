@@ -9,12 +9,14 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/google/uuid"
 
 	"conclave/internal/cerrors"
 	"conclave/internal/clog"
+	"conclave/internal/observability"
 )
 
 type correlationIDKey struct{}
@@ -91,6 +93,22 @@ func Logging(log *clog.Logger, next http.Handler) http.Handler {
 			"status", sw.status,
 			"duration_ms", time.Since(start).Milliseconds(),
 		)
+	})
+}
+
+// Metrics records every request's method, path, status, and duration
+// into reg (see internal/observability), for Prometheus to scrape.
+// Optional: include it in a service's stack alongside Logging - order
+// relative to Logging doesn't matter, since each only reads what next
+// already wrote.
+func Metrics(reg *observability.Registry, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		sw := &statusWriter{ResponseWriter: w, status: http.StatusOK}
+
+		next.ServeHTTP(sw, r)
+
+		reg.RecordRequest(r.Method, r.URL.Path, strconv.Itoa(sw.status), time.Since(start).Seconds())
 	})
 }
 

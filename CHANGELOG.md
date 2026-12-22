@@ -11,6 +11,12 @@ rewrites the other's entries.
 
 ## Backend
 
+- CV-42 — observability infra (see [decision 0016](docs/decisions/0016-observability-infra.md)):
+  `internal/observability` hand-rolls a `/metrics` Prometheus-text endpoint (process gauges,
+  request count/duration registry); `internal/middleware.Metrics` feeds it. New
+  `deploy/observability/docker-compose.yml` stack (Prometheus, Loki, Promtail, Grafana) - Promtail
+  ships every container's structured JSON logs to Loki straight off Docker's log driver, no
+  app-side shipping code. Additive; doesn't affect the baseline experience.
 - CV-41 — middleware stack (`internal/middleware`): `Recovery` (outermost - catches panics,
   logs at Error, returns a generic 500 via `cerrors.WriteHTTP`), `CorrelationID` (reuses an
   incoming `X-Correlation-ID` header or generates one), `Logging` (method/path/status/duration

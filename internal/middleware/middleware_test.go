@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"conclave/internal/clog"
+	"conclave/internal/observability"
 )
 
 func decodeLines(t *testing.T, buf *bytes.Buffer) []map[string]any {
@@ -100,6 +101,21 @@ func TestLoggingRecordsMethodPathStatusDuration(t *testing.T) {
 	}
 	if _, ok := rec["duration_ms"]; !ok {
 		t.Fatal("expected a duration_ms field")
+	}
+}
+
+func TestMetricsRecordsRequestIntoRegistry(t *testing.T) {
+	reg := observability.NewRegistry()
+	handler := Metrics(reg, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusTeapot)
+	}))
+
+	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/brew", nil))
+
+	rec := httptest.NewRecorder()
+	reg.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	if !bytes.Contains(rec.Body.Bytes(), []byte(`method="GET",path="/brew",status="418"`)) {
+		t.Fatalf("expected a recorded GET /brew 418 request, got:\n%s", rec.Body.String())
 	}
 }
 

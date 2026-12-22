@@ -34,6 +34,12 @@ Notion"). Every ticket from CV-18 on is created in Notion, not GitHub.
 | CV-18 | Switch ticket tracking to Notion | — | In Progress |
 | CV-19 | Periodic base-branch sync job | — / PR #29 | Done (already covered by PR #29's `internal/git/sync.go`) |
 | CV-36 | Root README.md and CHANGELOG.md | — / PR #44 | In Review |
+| CV-37 | Native Postgres required dependency (decision 0015, supersedes 0004/0008-0011) | — | In Review |
+| CV-38 | Typed configuration (YAML + env override) | — | Backlog |
+| CV-39 | Structured logging (log/slog wrapper) | — | Backlog |
+| CV-40 | Business error mapping (cerrors package) | — | Backlog |
+| CV-41 | Middleware stack (recovery, correlation ID, request logging) | — | Backlog |
+| CV-42 | Observability infra (Grafana + Loki + Prometheus) | — | Backlog |
 
 ## Backend phases (stacked PR chain, open, awaiting review)
 
@@ -65,6 +71,7 @@ its PR is stacked after #27/#28 in this table.
 | CV-15 | `feat/CV-15-project-ticket-lifecycle` | open (PR #41, branched from CV-14's tip) |
 | CV-16 | `feat/CV-16-observability-dashboard` | open (PR #43, branched from CV-15's tip) |
 | CV-36 | `docs/CV-36-readme-changelog` | open (PR #44, branched from CV-16's tip) |
+| CV-37 | `feat/CV-37-native-postgres` | open (branched from CV-36's tip; replaces embedded Postgres, see decision 0015) |
 | #30 | `docs/1-branch-protection-rulesets` | open (not applied — GitHub Pro/public still blocked, CV-1) |
 | #31 | `docs/1-progress-and-context-files` | open |
 | CV-18 | `chore/CV-18-notion-ticket-tracking` | open |
@@ -77,13 +84,14 @@ neither is `internal/retrieval` (CV-12) — all three need a "this run
 belongs to this ticket/project/repo" concept that doesn't exist yet on
 any branch that actually has both the orchestrator and this code.
 
-Known gap, not yet fixed (flagged in PR #37, applies to every
-pgvector-dependent test since Phase 1): `.github/workflows/pgvector-build.yml`
-only builds and uploads the pgvector artifact — no CI job downloads it,
-sets `CONCLAVE_PGVECTOR_DIR`, and runs `go test`. Every pgvector-backed
-test (Phase 1's round-trip test, CV-12's graph/rank/budget/retention
-tests) has only ever run locally with that env var set, or not at all in
-CI.
+**Superseded (CV-37, 2026-12-23):** the gap above about
+`pgvector-build.yml` no longer applies — decision 0015 reverses embedded
+Postgres entirely (see CONTEXT.md). Conclave now requires a native
+Postgres 17+ with `pgvector` installed; there is no CI-built extension to
+ship. DB-backed tests connect via `CONCLAVE_TEST_DATABASE_URL`
+(`internal/db.TestPool`), skipping without it. The equivalent open gap now
+is: no CI job yet provisions a native Postgres+pgvector service and sets
+that env var, so these tests still only run locally.
 
 ## Frontend (Issue #5) — new build order as of 2026-12-22
 

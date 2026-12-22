@@ -353,3 +353,57 @@ above, this session's own entries are filled in; the Frontend section
 lists PR numbers only, left for that session to write its own entries
 into, matching the split's existing rule that neither session rewrites
 the other's content.
+
+## CV-37 through CV-42: foundational engineering gaps from a code review (2026-12-23)
+
+The user reviewed the backend and found real gaps beyond the phase plan.
+Relayed via the frontend session, in priority order, each ticketed as
+its own CV-id so none is silently folded into an existing phase:
+
+- **CV-37 (done, this entry): native Postgres, not embedded.** See
+  [decision 0015](docs/decisions/0015-native-postgres-required-dependency.md)
+  for the full reversal rationale - it supersedes decisions 0004 and
+  0008-0011 without editing them, per the instruction that a reversal
+  gets its own entry. Summary: Conclave's embedded-Postgres +
+  CI-built-pgvector pipeline (real complexity: a 3-OS CI build, extension
+  directory-layout detection, install-time file copying) is replaced by
+  a required native Postgres 17+ with `pgvector` already installed via
+  the platform's own packages. `internal/db.Connect`/`EnsureVectorExtension`
+  replace `Start`/`InstallExtension`; `internal/db.TestPool` gives every
+  DB-backed test a schema-isolated connection to one native Postgres via
+  `CONCLAVE_TEST_DATABASE_URL`, replacing six duplicated per-test
+  embedded-Postgres bootstraps. `internal/provision.DetectPostgres` gives
+  the installer a best-effort version heads-up but never auto-installs
+  Postgres (unlike the npm-based CLI provisioning in decision 0014) -
+  provisioning a system service needs privileges an installer shouldn't
+  assume. `internal/app.go`'s Wails `Startup`/`Shutdown` now read
+  `CONCLAVE_DATABASE_URL` directly as interim wiring; CV-38 (typed
+  config) replaces that env var with a proper config file. Not yet
+  Codex-reviewed (workspace spend cap - see "Codex CLI is hard-blocked
+  account-wide" below); self-reviewed instead, no correctness issues
+  found. Desktop/server dual-mode is unchanged - only how Postgres is
+  provisioned.
+- **CV-38: typed configuration** - a config struct per module/service,
+  YAML-backed with env-var override, every field documented. Not started.
+- **CV-39: structured logging** - `log/slog` (stdlib, no new dependency)
+  wrapped in a thin package enforcing JSON output, consistent fields
+  (service, correlation ID), and this repo's level discipline (Error =
+  needs human action/work lost, Warning = degraded but self-healing,
+  Info = meaningful state transition, Debug = dev diagnostics).
+  `log.Error` calls must carry a structured error + stack trace, not a
+  bare string. Not started.
+- **CV-40: business error mapping (`cerrors` package)** - named business
+  error types with error codes, one mapping layer to HTTP responses, so a
+  known business condition never surfaces as a generic 500. Not started.
+- **CV-41: middleware stack** - none exists yet. Explicit order:
+  panic-recovery/error-handler (outermost) -> correlation-ID ->
+  request/response logging (via CV-39's logger). Order gets documented in
+  README/CONTEXT.md once built, so it's never guessed again. Not started.
+- **CV-42: observability infra** - Grafana + Loki + Prometheus as
+  docker-compose services, every Go service instrumented with a metrics
+  endpoint and structured log shipping to Loki. Builds on CV-16's
+  app-level dashboard with the actual infra behind it. Not started.
+
+This is foundational work; it's fine to reorder or pause in-flight
+tickets to land it first rather than retrofit later - the user's own
+call, relayed as a standing instruction for this batch.

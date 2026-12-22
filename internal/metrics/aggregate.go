@@ -59,7 +59,7 @@ type HourlyBucket struct {
 // analysis both build on.
 func HourlyUsage(ctx context.Context, pool *pgxpool.Pool, projectID string, since time.Time) ([]HourlyBucket, error) {
 	rows, err := pool.Query(ctx, `
-		SELECT date_trunc('hour', tu.recorded_at) AS hour,
+		SELECT date_trunc('hour', tu.recorded_at AT TIME ZONE 'UTC') AS hour,
 		       SUM(tu.input_tokens + tu.output_tokens)
 		FROM token_usage tu
 		JOIN runs r ON r.id = tu.run_id

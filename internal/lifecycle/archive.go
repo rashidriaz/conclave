@@ -76,8 +76,15 @@ func ArchiveDue(ctx context.Context, pool *pgxpool.Pool) error {
 }
 
 func archiveOne(ctx context.Context, pool *pgxpool.Pool, id, path, archiveRoot string) error {
-	if _, err := pool.Exec(ctx, `UPDATE artifacts SET status = 'archiving' WHERE id = $1`, id); err != nil {
+	tag, err := pool.Exec(ctx, `UPDATE artifacts SET status = 'archiving' WHERE id = $1 AND status = 'live'`, id)
+	if err != nil {
 		return fmt.Errorf("mark archiving: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		// A concurrent sweep already claimed this artifact between
+		// ArchiveDue's SELECT and this call - not an error, just lost
+		// the race to archive it.
+		return nil
 	}
 
 	if err := os.MkdirAll(archiveRoot, 0o755); err != nil {
@@ -112,8 +119,12 @@ func RestoreArtifact(ctx context.Context, pool *pgxpool.Pool, artifactID string)
 		return fmt.Errorf("load archived artifact %s: %w", artifactID, err)
 	}
 
-	if _, err := pool.Exec(ctx, `UPDATE artifacts SET status = 'restoring' WHERE id = $1`, artifactID); err != nil {
+	tag, err := pool.Exec(ctx, `UPDATE artifacts SET status = 'restoring' WHERE id = $1 AND status = 'archived'`, artifactID)
+	if err != nil {
 		return fmt.Errorf("mark restoring: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return fmt.Errorf("artifact %s is no longer archived (concurrent restore or archive?)", artifactID)
 	}
 
 	if err := decompressDir(blobPath, path); err != nil {

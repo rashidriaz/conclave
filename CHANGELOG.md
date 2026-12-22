@@ -42,6 +42,10 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-25, PR #54 — Modal component: backdrop click / Escape / close button to dismiss, Tab focus
+  trap, focus restored to the trigger on close, `useId()`-scoped `aria-labelledby`; 9 tests, 2
+  Storybook stories, light/dark screenshots. **CV-25 (Feedback components) is now complete** —
+  Badge, Alert, Tooltip, Toast, Modal, one PR each.
 - CV-25, PR #53 — Toast component: `ToastProvider`/`useToast()`, auto-dismiss (default 4s,
   0=persistent), stacking, severity-based ARIA role; 9 tests (fake timers), 1 interactive
   Storybook story, light/dark screenshots. Fourth of CV-25's feedback-component batch (Modal is

@@ -30,15 +30,16 @@ none yet chosen:
    (e.g. the `pgbox`/`postgres-vector-embedded` style of distribution that
    ships Postgres + pgvector together per OS/arch).
 2. Keep `fergusstrange/embedded-postgres` for the server binary, but fetch and
-   install the matching precompiled `pgvector` extension files (`.so`/`.dll`
-   + control/sql files) into its data/extension directory ourselves on first
-   run, per target OS.
+   install the matching precompiled `pgvector` extension files ourselves on
+   first run, per target OS — the shared library (`.so`/`.dll`/`.dylib`) into
+   `lib/`, control and SQL files into `share/postgresql/extension/`.
 3. Build `pgvector` from source on first run (ties the install step to a C
    toolchain being present — undesirable for a zero-setup local app,
    especially on Windows).
-4. Drop `pgvector` as a server extension; do similarity search outside
-   Postgres (in Go, or via `pgx`'s client-side vector type with no indexed
-   ANN search) — revisits 0005.
+4. Drop `pgvector` as a server extension; compute similarity in application
+   code (Go) instead of in SQL — revisits 0005. `pgx`'s client-side vector
+   type still requires the server extension to exist, so it is not an
+   escape hatch here.
 
 ## Alternatives considered
 
@@ -46,13 +47,12 @@ Evidence for the Decision's hypothesis:
 - `pg-embed` (Rust, also built on `zonkyio/embedded-postgres-binaries`)
   documents explicitly that third-party extensions, pgvector included, are
   not in the precompiled binaries and must be installed separately.
-- The `zonkyio/embedded-postgres-binaries` project's own description covers
-  Postgres binaries and version management only; no mention of bundled
-  extensions.
+- The `zonkyio/embedded-postgres-binaries` project's own description does not
+  list `pgvector` among its bundled extensions.
 - Projects that do need pgvector in an embedded Postgres (`pgbox`,
   `postgres-vector-embedded`) each bundle their own Postgres + pgvector
-  binaries rather than relying on zonky's — supporting path 1 above as the
-  most mechanically proven.
+  binaries rather than relying on zonky's — precedent for path 1, though not
+  proof it is the best path; see 0009 for the actual verification.
 
 ## Consequences
 

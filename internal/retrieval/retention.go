@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -25,14 +26,18 @@ type truncateSummarizer struct {
 
 // NewTruncateSummarizer returns the ponytail stand-in Summarizer.
 func NewTruncateSummarizer(maxChars int) Summarizer {
+	if maxChars < 0 {
+		maxChars = 0
+	}
 	return truncateSummarizer{maxChars: maxChars}
 }
 
 func (t truncateSummarizer) Summarize(content string) string {
-	if len(content) <= t.maxChars {
+	if utf8.RuneCountInString(content) <= t.maxChars {
 		return content
 	}
-	return content[:t.maxChars] + "…"
+	runes := []rune(content)
+	return string(runes[:t.maxChars]) + "…"
 }
 
 // retentionTarget names one content table and the SQL expression that
@@ -96,7 +101,11 @@ func sweepTarget(ctx context.Context, pool *pgxpool.Pool, summarizer Summarizer,
 	for _, p := range pending {
 		summary := summarizer.Summarize(p.content)
 		if _, err := pool.Exec(ctx,
-			fmt.Sprintf(`UPDATE %s SET summary = $1, summarized_at = now() WHERE id = $2`, target.table),
+			// summary IS NULL guards against a concurrent sweep (or a
+			// retry) that already summarized this row between the
+			// SELECT above and this UPDATE, so neither overwrites the
+			// other's result.
+			fmt.Sprintf(`UPDATE %s SET summary = $1, summarized_at = now() WHERE id = $2 AND summary IS NULL`, target.table),
 			summary, p.id,
 		); err != nil {
 			return fmt.Errorf("update %s summary: %w", target.table, err)

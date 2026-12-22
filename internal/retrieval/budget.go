@@ -44,7 +44,7 @@ func AssembleContext(ctx context.Context, pool *pgxpool.Pool, p AssembleParams) 
 	}
 	for _, pb := range playbooks {
 		if pb.Tokens > budget {
-			break
+			continue
 		}
 		items = append(items, pb)
 		budget -= pb.Tokens
@@ -61,7 +61,7 @@ func AssembleContext(ctx context.Context, pool *pgxpool.Pool, p AssembleParams) 
 		return items, nil
 	}
 
-	candidates, err := RankBySimilarity(ctx, pool, nodes, p.Embedder.Embed(p.Query), p.CandidateCap)
+	candidates, err := RankBySimilarity(ctx, pool, p.ProjectID, nodes, p.Embedder.Embed(p.Query), p.CandidateCap)
 	if err != nil {
 		return nil, err
 	}

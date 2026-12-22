@@ -98,6 +98,9 @@ func TestTraverseGraphHopLimitAndCycles(t *testing.T) {
 	ctx := context.Background()
 	projectID := insertProject(t, pool, "graph-test")
 
+	// Links are undirected for traversal: A-B-C-D plus a D-B edge closing
+	// a cycle that does not touch the seed A directly, so shallow-hop
+	// expectations stay simple while a cycle is still present.
 	zero := make([]float32, EmbeddingDim)
 	a := insertDecision(t, pool, projectID, "A", "root", zero)
 	b := insertTicket(t, pool, projectID, "B", zero, time.Now())
@@ -106,8 +109,8 @@ func TestTraverseGraphHopLimitAndCycles(t *testing.T) {
 
 	insertLink(t, pool, projectID, "decision", a, "ticket", b)
 	insertLink(t, pool, projectID, "ticket", b, "ticket", c)
-	insertLink(t, pool, projectID, "ticket", c, "decision", a) // cycle back to the seed
 	insertLink(t, pool, projectID, "ticket", c, "ticket", d)
+	insertLink(t, pool, projectID, "ticket", d, "ticket", b)
 
 	oneHop, err := TraverseGraph(ctx, pool, projectID, "decision", a, 1, 100)
 	if err != nil {
@@ -121,8 +124,12 @@ func TestTraverseGraphHopLimitAndCycles(t *testing.T) {
 	if err != nil {
 		t.Fatalf("traverse 2 hops: %v", err)
 	}
-	if len(twoHop) != 2 {
-		t.Fatalf("2-hop traversal = %+v, want B and C (cycle back to A excluded)", twoHop)
+	got := map[string]bool{}
+	for _, n := range twoHop {
+		got[n.ID] = true
+	}
+	if len(twoHop) != 3 || !got[b] || !got[c] || !got[d] {
+		t.Fatalf("2-hop traversal = %+v, want exactly B, C and D (seed A excluded despite the D-B-...-A cycle)", twoHop)
 	}
 
 	capped, err := TraverseGraph(ctx, pool, projectID, "decision", a, 5, 1)
@@ -132,8 +139,6 @@ func TestTraverseGraphHopLimitAndCycles(t *testing.T) {
 	if len(capped) != 1 {
 		t.Fatalf("row-capped traversal returned %d nodes, want 1", len(capped))
 	}
-
-	_ = d
 }
 
 func TestRankBySimilarityOrdersByDistance(t *testing.T) {
@@ -149,7 +154,7 @@ func TestRankBySimilarityOrdersByDistance(t *testing.T) {
 	farID := insertTicket(t, pool, projectID, "far", farEmb, time.Now())
 
 	nodes := []Node{{Type: "ticket", ID: closeID}, {Type: "ticket", ID: farID}}
-	candidates, err := RankBySimilarity(ctx, pool, nodes, embedder.Embed("database migration rollback plan"), 10)
+	candidates, err := RankBySimilarity(ctx, pool, projectID, nodes, embedder.Embed("database migration rollback plan"), 10)
 	if err != nil {
 		t.Fatalf("rank: %v", err)
 	}
@@ -173,12 +178,35 @@ func TestRankBySimilarityCandidateCap(t *testing.T) {
 		nodes = append(nodes, Node{Type: "ticket", ID: id})
 	}
 
-	candidates, err := RankBySimilarity(ctx, pool, nodes, embedder.Embed("ticket content"), 2)
+	candidates, err := RankBySimilarity(ctx, pool, projectID, nodes, embedder.Embed("ticket content"), 2)
 	if err != nil {
 		t.Fatalf("rank: %v", err)
 	}
 	if len(candidates) != 2 {
 		t.Fatalf("got %d candidates, want cap of 2", len(candidates))
+	}
+}
+
+func TestRankBySimilarityScopesToProject(t *testing.T) {
+	pool := setupPool(t)
+	ctx := context.Background()
+	embedder := NewLocalEmbedder()
+
+	projectA := insertProject(t, pool, "project-a")
+	projectB := insertProject(t, pool, "project-b")
+	emb := embedder.Embed("shared content")
+	ticketA := insertTicket(t, pool, projectA, "A's ticket", emb, time.Now())
+	ticketB := insertTicket(t, pool, projectB, "B's ticket", emb, time.Now())
+
+	// A node list that (by bug or a stray cross-project link) names a
+	// row from another project must never leak that row's content.
+	nodes := []Node{{Type: "ticket", ID: ticketA}, {Type: "ticket", ID: ticketB}}
+	candidates, err := RankBySimilarity(ctx, pool, projectA, nodes, emb, 10)
+	if err != nil {
+		t.Fatalf("rank: %v", err)
+	}
+	if len(candidates) != 1 || candidates[0].ID != ticketA {
+		t.Fatalf("got %+v, want only project A's ticket", candidates)
 	}
 }
 

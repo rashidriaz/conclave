@@ -46,6 +46,12 @@ CREATE INDEX idx_playbooks_embedding ON playbooks
 -- between any two entities, traversed via a bounded-hop recursive CTE
 -- rather than a graph database. A link is undirected for traversal
 -- purposes; src/dst only record which side created the reference.
+-- ponytail: src_id/dst_id are not FKs (polymorphic across 5 tables, no
+-- single column to reference) so a link can point at a deleted row or,
+-- if ever inserted carelessly, a different project's row; retrieval.rank
+-- re-checks project_id when it reads content back, so a stray link can
+-- surface no other project's data even if one existed. Add per-type FK
+-- trigger validation if dangling links become a real operational problem.
 CREATE TABLE links (
     id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     project_id uuid NOT NULL REFERENCES projects (id) ON DELETE CASCADE,

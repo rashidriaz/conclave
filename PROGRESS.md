@@ -104,7 +104,8 @@ per component, theme, screenshots in PR body, no big PR).
 | F7 | Component: Textarea (CV-24) | PR #46 | open |
 | F8 | Component: RadioGroup (CV-24) | PR #47 | open |
 | F9 | Component: Select (CV-24) | PR #48 | open |
-| F10+ | CV-24's Search, then CV-25/CV-26 batches | — | not started |
+| F10 | Component: Search (CV-24) | PR #49 | open — **CV-24 complete** |
+| F11+ | CV-25 (Feedback) / CV-26 (Data-display) batches | — | not started |
 
 Stack order: #33 (scaffold) -> #34 (Storybook) -> #35 (theme) -> #36
 (Button) -> #38 (Input), each based on the previous. Per-PR granularity:

@@ -32,6 +32,8 @@ Notion"). Every ticket from CV-18 on is created in Notion, not GitHub.
 | CV-16 | Phase 10: observability dashboard v1 baseline | #11 / PR #43 | In Review |
 | CV-17 | Pre-commit/pre-push hooks + conventions | #20 / PR #21 | Done (merged) |
 | CV-18 | Switch ticket tracking to Notion | — | In Progress |
+| CV-19 | Periodic base-branch sync job | — / PR #29 | Done (already covered by PR #29's `internal/git/sync.go`) |
+| CV-36 | Root README.md and CHANGELOG.md | — / PR #44 | In Review |
 
 ## Backend phases (stacked PR chain, open, awaiting review)
 
@@ -62,6 +64,7 @@ its PR is stacked after #27/#28 in this table.
 | CV-14 | `feat/CV-14-cli-provisioning` | open (PR #40, branched from CV-13's tip) |
 | CV-15 | `feat/CV-15-project-ticket-lifecycle` | open (PR #41, branched from CV-14's tip) |
 | CV-16 | `feat/CV-16-observability-dashboard` | open (PR #43, branched from CV-15's tip) |
+| CV-36 | `docs/CV-36-readme-changelog` | open (PR #44, branched from CV-16's tip) |
 | #30 | `docs/1-branch-protection-rulesets` | open (not applied — GitHub Pro/public still blocked, CV-1) |
 | #31 | `docs/1-progress-and-context-files` | open |
 | CV-18 | `chore/CV-18-notion-ticket-tracking` | open |

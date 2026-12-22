@@ -309,3 +309,47 @@ instructions. Nothing self-merged. See PROGRESS.md's "Known gap" note
 entry above for what a future session picking up review/merge, or the
 Phase 2/3 orchestrator-wiring work every one of these phases defers to,
 needs to know.
+
+## Codex CLI is hard-blocked account-wide (2026-12-22)
+
+Confirmed on two separate calls: the spend cap is set at the workspace
+level, not something either session can raise. Every Codex review-loop
+pass from Phase 7 (PR #39) onward returned nothing - PRs #39, #40, #41
+and #43 are marked "not yet Codex-reviewed" in both their PR description
+and their Notion ticket's Notes, with a self-review fix landed on each
+instead (see each PR's second commit). Re-run Codex against all four
+once a workspace owner raises the cap - don't assume the self-review
+caught everything Codex would have.
+
+## PR stacking is GitHub's actual stacking mechanism, not a workaround (2026-12-22)
+
+Checked at the user's request: `gh` 2.98.0 has no native `pr stack`
+subcommand, and no stacking extension (`gh-stack`, Graphite's `gt`,
+`git-spice`) is installed. GitHub's own PR UI generates its "stack"
+view directly from `base` ref relationships - a PR whose base points at
+another open PR's branch *is* a GitHub-recognized stack, which is
+exactly what "PR stacking" above already does (confirmed by viewing
+PR #29 on github.com: it shows the full #23->...->#29 chain as a
+stack). Nothing to switch to; the current chaining already is GitHub's
+stacking feature, just without a third-party tool's auto-rebase/
+restack convenience on top. Revisit only if the user specifically wants
+that convenience tooling installed.
+
+## CV-19 (periodic base-branch sync): no new work needed
+
+Already implemented in PR #29 - `internal/git/sync.go`'s
+`SyncBaseBranch`/`RunPeriodicSync`, written during Phase 5. Marked Done
+in both PROGRESS.md and its Notion ticket rather than re-implemented.
+
+## CV-36: root README.md and CHANGELOG.md
+
+Landed as PR #44 on `docs/CV-36-readme-changelog` (branched from
+CV-16's tip). README.md gained an "Architecture" section (every backend
+subsystem, plus the Phase 2/3 pieces that don't exist on this branch)
+and a "Current status" section pointing at PROGRESS.md/CONTEXT.md
+rather than duplicating them. CHANGELOG.md is new, backfilled from
+`gh pr list` + PROGRESS.md for PRs #21-#43 - per the ownership split
+above, this session's own entries are filled in; the Frontend section
+lists PR numbers only, left for that session to write its own entries
+into, matching the split's existing rule that neither session rewrites
+the other's content.

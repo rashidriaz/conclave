@@ -42,6 +42,11 @@ rewrites the other's entries.
 
 ## Frontend
 
+- **PR convention change** — all previously-open frontend PRs (#33-#67) were closed overnight and
+  recreated as 7 consolidated PRs (#73 CV-10, #74 CV-24, #75 CV-25, #76 CV-26, #77 CV-27, #78
+  CV-28, #79 CV-29), same content/branches, under a new one-PR-per-Notion-ticket convention (was:
+  one PR per component/step). See `docs/decisions/` and PROGRESS.md for current PR numbers; the
+  entries below keep their original PR numbers as a historical record and are not renumbered.
 - CV-29, PR #67 — Document Graph screen: 5-tab ticket detail view (Plan/Agents/
   Chat/Documents/Activity), composed from Tabs/Table/Avatar/Badge. 8 tests,
   1 Storybook story, light/dark screenshots.

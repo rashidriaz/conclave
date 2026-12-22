@@ -281,3 +281,31 @@ Self-reviewed and fixed a real race before opening the PR: two
 overlapping `ArchiveDue` sweeps could both claim the same artifact
 between the candidate query and the claim; both status-transition
 updates are now conditional on the expected prior status.
+
+## Phase 10 (CV-16): observability dashboard v1 baseline (2026-12-22)
+
+Landed as PR #43 on `feat/CV-16-observability-dashboard` (branched from
+CV-15's tip) - the last phase in this backend session's task list.
+New `internal/metrics` package: `RecordTokenUsage`/`TokenUsageSummary`
+(per-provider token/cost totals), `HourlyUsage` + `DetectSpikes` (pure
+function, mean*multiplier threshold), `PeakOffPeakBreakdown`
+(hour-of-day buckets vs the 24-hour average), `Downtime` (gaps between
+runs), `ResourceUse` (wall-clock duration per provider). Migration
+`0007_metrics.sql`. Entirely Postgres + Go, no VictoriaMetrics/Grafana,
+per the issue.
+
+Codex's review loop hit its spend cap entirely for every phase from 7
+through 10 this session - no findings returned for any of them past
+Phase 6. Self-reviewed each and fixed one real inconsistency for this
+phase: `HourlyUsage` bucketed by the DB session's timezone while
+`PeakOffPeakBreakdown` already used UTC explicitly.
+
+**Backend phases 6-10 (CV-12 through CV-16) are now all open as a
+stacked PR chain (#37 -> #39 -> #40 -> #41 -> #43) off `feat/6-git-worktree`'s
+tip** - this backend/infra session's assigned task list is complete.
+Branch-protection (Issue #1) stays open and undecided, per the original
+instructions. Nothing self-merged. See PROGRESS.md's "Known gap" note
+(no CI job runs the pgvector-backed tests) and the "Stack ancestry"
+entry above for what a future session picking up review/merge, or the
+Phase 2/3 orchestrator-wiring work every one of these phases defers to,
+needs to know.

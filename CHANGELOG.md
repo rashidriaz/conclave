@@ -42,8 +42,22 @@ rewrites the other's entries.
 
 ## Frontend
 
-Frontend session's own entries go here (PRs #33-#38 and onward) — not backfilled by the backend
-session per the ownership split above; ask the frontend session to add them.
+- CV-1, PR #42 — Log the README.md/CHANGELOG.md ownership split with the backend session in
+  CONTEXT.md.
+- CV-23, PR #38 — Input component: label/helper/error states, `useId()`-generated id, ref
+  forwarding; 7 tests, 5 Storybook stories, light/dark screenshots.
+- CV-22, PR #36 — Button component: 4 variants, 3 sizes, loading state; 8 tests, 9 Storybook
+  stories, light/dark screenshots. First proof of the full component+test+story+screenshot
+  pipeline.
+- CV-21, PR #35 — Centralized theme tokens (`src/theme/tokens.css`): light default, dark
+  override, system via `prefers-color-scheme`; `ThemeProvider`/`useTheme()` (4 tests); Storybook
+  Light/Dark/System toolbar toggle.
+- CV-20, PR #34 — Storybook setup (`@storybook/react-vite` + a11y + docs addons only — trimmed
+  the init CLI's Playwright browser-testing addon and Chromatic, not asked for); deleted
+  Storybook's own example components.
+- CV-10, PR #33 — Frontend scaffold: strict ESLint 9 flat config, Prettier, Vitest + jsdom + RTL
+  added on top of Phase 0's existing Wails-generated `frontend/` app (not a replacement); fixed 3
+  real strict-lint findings in the pre-existing demo code.
 
 ## Known gaps affecting every entry above
 

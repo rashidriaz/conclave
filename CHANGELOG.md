@@ -42,6 +42,10 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-34, PR #99 — Settings screen: Claude account pooling, autonomy defaults,
+  4 generic sections (Agents/Local RAG/Rollout/Notifications) via a typed
+  SettingField union, composed from Badge/Input/Select. 7 tests, 1 Storybook
+  story, screenshots.
 - CV-33, PR #98 — Secrets screen: masked value table with rotate/revoke, Add-secret
   and Revoke-confirm dialogs, composed from Table/Badge/Modal/Input/Select.
   5 tests, 1 Storybook story, screenshots.

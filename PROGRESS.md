@@ -100,7 +100,9 @@ per component, theme, screenshots in PR body, no big PR).
 | F3 | Centralized theme tokens, light/dark/system modes | PR #35 | open |
 | F4 | Component: Button (tests + stories + screenshot) | PR #36 | open |
 | F5 | Component: Input (tests + stories + screenshot) | PR #38 | open |
-| F6+ | Remaining primitives (one PR each — see CONTEXT.md "Component list") | — | not started |
+| F6 | Component: Checkbox (CV-24) | PR #45 | open |
+| F7 | Component: Textarea (CV-24) | PR #46 | open |
+| F8+ | Remaining CV-24 (Select, Radio, Search), then CV-25/CV-26 batches | — | not started |
 
 Stack order: #33 (scaffold) -> #34 (Storybook) -> #35 (theme) -> #36
 (Button) -> #38 (Input), each based on the previous. Per-PR granularity:

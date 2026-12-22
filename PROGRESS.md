@@ -25,7 +25,7 @@ Notion"). Every ticket from CV-18 on is created in Notion, not GitHub.
 | CV-9 | HTTP+SSE API | #4 / PR #28 | In Review |
 | CV-10 | Frontend rebuild (component library first) | #5 / — | In Progress |
 | CV-11 | Git worktree integration | #6 / PR #29 | In Review |
-| CV-12 | Phase 6 | #7 / — | Backlog |
+| CV-12 | Phase 6: context assembly + RAG | #7 / PR #37 | In Review |
 | CV-13 | Phase 7 | #8 / — | Backlog |
 | CV-14 | Phase 8 | #9 / — | Backlog |
 | CV-15 | Phase 9 | #10 / — | Backlog |
@@ -38,6 +38,15 @@ Notion"). Every ticket from CV-18 on is created in Notion, not GitHub.
 Review/merge top to bottom; GitHub auto-retargets the next PR to `develop`
 once you delete a merged branch (see CONTEXT.md "PR stacking").
 
+**Stack-ancestry warning (2026-12-22):** the PR `base` fields below are a
+*review-order* stack, not all a real git-ancestry stack — see CONTEXT.md
+"Stack ancestry does not match PR base chain". `feat/6-git-worktree` (and
+`feat/CV-12-context-assembly-rag`, branched from its tip) does **not**
+actually contain `feat/3-subprocess-core`'s or `feat/4-http-sse-api`'s
+commits, despite PR #29's base chain implying otherwise. Don't assume
+`internal/orchestrator` or `internal/api` exist on a branch just because
+its PR is stacked after #27/#28 in this table.
+
 | # | Branch | Status |
 |---|--------|--------|
 | #23 | `docs/2-pgvector-gate-blocker` | open |
@@ -48,6 +57,7 @@ once you delete a merged branch (see CONTEXT.md "PR stacking").
 | #27 | `feat/3-subprocess-core` | open |
 | #28 | `feat/4-http-sse-api` | open |
 | #29 | `feat/6-git-worktree` | open |
+| CV-12 | `feat/CV-12-context-assembly-rag` | open (PR #37, branched from #29's tip) |
 | #30 | `docs/1-branch-protection-rulesets` | open (not applied — GitHub Pro/public still blocked, CV-1) |
 | #31 | `docs/1-progress-and-context-files` | open |
 | CV-18 | `chore/CV-18-notion-ticket-tracking` | open |
@@ -55,8 +65,18 @@ once you delete a merged branch (see CONTEXT.md "PR stacking").
 | #21 | `chore/20-pre-commit-pre-push-hooks` | merged |
 
 Not wired up yet (flagged in their own PRs): `internal/git` and the SSE
-publish side of `internal/api` aren't called from anywhere — both need a
-"this run belongs to this ticket/project/repo" concept that doesn't exist.
+publish side of `internal/api` aren't called from anywhere, and now
+neither is `internal/retrieval` (CV-12) — all three need a "this run
+belongs to this ticket/project/repo" concept that doesn't exist yet on
+any branch that actually has both the orchestrator and this code.
+
+Known gap, not yet fixed (flagged in PR #37, applies to every
+pgvector-dependent test since Phase 1): `.github/workflows/pgvector-build.yml`
+only builds and uploads the pgvector artifact — no CI job downloads it,
+sets `CONCLAVE_PGVECTOR_DIR`, and runs `go test`. Every pgvector-backed
+test (Phase 1's round-trip test, CV-12's graph/rank/budget/retention
+tests) has only ever run locally with that env var set, or not at all in
+CI.
 
 ## Frontend (Issue #5) — new build order as of 2026-12-22
 

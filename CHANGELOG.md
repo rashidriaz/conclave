@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-24, PR #47 — RadioGroup component: `fieldset`/`legend` group semantics, controlled and
+  uncontrolled modes; 6 tests, 5 Storybook stories, light/dark screenshots. Third of CV-24's
+  form-component batch (Select, Search still to come).
 - CV-24, PR #46 — Textarea component: 4-row default, helper/error states; 7 tests, 4 Storybook
   stories, light/dark screenshots. Second of CV-24's form-component batch (Select, Radio, Search
   still to come).

@@ -72,6 +72,10 @@ configure for the baseline experience.
   all three. This order is deliberate — Recovery must wrap everything so it also catches a panic
   raised by CorrelationID or Logging themselves, not just the final handler.
 
+Per-module detail lives in [docs/backend/](docs/backend/README.md) (one subfolder per
+`internal/` module, `pkg/` for shared packages); observability infra has its own bundle at
+[docs/observability/](docs/observability/README.md).
+
 Full rationale for each architectural choice lives in `docs/decisions/` (one numbered ADR per
 decision); current build status and the active PR stack live in [PROGRESS.md](PROGRESS.md), with
 [CONTEXT.md](CONTEXT.md) holding the "why" and every standing convention this repo follows.

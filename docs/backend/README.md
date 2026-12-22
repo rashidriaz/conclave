@@ -1,34 +1,44 @@
 # Backend design (Go)
 
-Whole-system context is in [`docs/architecture.md`](../architecture.md).
-This file is the Go backend's own detail: internal structure, feature
-boundaries, and conventions beyond the shared
+Whole-system context is in [`docs/architecture.md`](../architecture.md). This file is the Go
+backend's own detail: internal structure, feature boundaries, and conventions beyond the shared
 [`CLAUDE.local.md`](../../CLAUDE.local.md) rulebook.
 
-## Current structure (Phase 0)
+## Module docs
 
-```
-main.go              - Wails entrypoint. Must stay at the repo root
-                        alongside frontend/ — see decision 0007. Does
-                        nothing but wire app.New() into wails.Run().
-internal/app/        - The struct Wails binds to the frontend (App) and
-                        its Startup hook. No business logic belongs here —
-                        it is purely the Wails-binding root.
-```
+One subfolder per module, mirroring `internal/`. Each describes what the module does, its public
+API, and how to use it - the Go package doc comment is the source of truth; these files are a
+faster-to-skim index onto it. `pkg/` covers shared packages every module can use.
 
-No real feature package exists yet. `internal/app.Greet` is the
-Wails-template demo method, not real backend behavior.
+- [db](db/README.md) - native Postgres connection, migrations, pgvector
+- [retrieval](retrieval/README.md) - context assembly + RAG
+- [git](git/README.md) - worktree-per-task + base-branch sync
+- [hitl](hitl/README.md) - human-in-the-loop approval gate
+- [review](review/README.md) - cross-agent review council pairing
+- [writeback](writeback/README.md) - orchestrator-only Jira/Azure DevOps write-back
+- [provision](provision/README.md) - CLI + native Postgres installer checks
+- [lifecycle](lifecycle/README.md) - project/ticket TTL + archiving
+- [metrics](metrics/README.md) - token/cost + usage aggregation
 
-## Feature boundaries (from Phase 2 onward)
+Shared packages (`pkg/`):
 
-As orchestration, ticket, and archive behavior land, each becomes its own
-`internal/<feature>/` package (e.g. `internal/orchestration/`,
-`internal/tickets/`, `internal/archive/`), each owning its own
-handler/service/repository layers for that feature. A feature is reached
-by other code only through its exported package API — never by reaching
-into another feature's unexported internals. `internal/app` composes
-these feature packages together for Wails binding; it does not contain
-feature logic itself.
+- [config](pkg/config.md)
+- [logger (clog)](pkg/logger.md)
+- [cerrors](pkg/cerrors.md)
+- [middleware](pkg/middleware.md)
+
+Observability infra (Grafana/Loki/Prometheus) has its own bundle: [docs/observability/](../observability/README.md).
+
+Frontend's doc bundle is `docs/frontend/` - maintained by the frontend session.
+
+## Feature boundaries
+
+Each landed feature is its own `internal/<feature>/` package (e.g. `internal/retrieval/`,
+`internal/lifecycle/`), owning its own handler/service/repository layers for that feature. A
+feature is reached by other code only through its exported package API - never by reaching into
+another feature's unexported internals. `internal/app` composes these feature packages together
+for Wails binding; it does not contain feature logic itself. (This carries forward Phase 0's
+original rule, now that real feature packages actually exist.)
 
 ## Conventions beyond the shared rulebook
 

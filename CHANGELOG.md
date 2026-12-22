@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-26, PR #57 — Card component: optional header/footer slots, interactive mode (hover/focus,
+  keyboard-activatable) only when `onClick` is given - the "ticket-row" variant; 6 tests, 3
+  Storybook stories, light/dark screenshots.
 - CV-26, PR #56 — Spinner + ProgressBar components (built together, ticket groups them as
   "Progress/Spinner"): spinner (3 sizes), determinate progress bar (clamped value, 3 variants);
   9 tests, 3 Storybook stories, light/dark screenshots.

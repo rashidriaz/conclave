@@ -1,6 +1,7 @@
 package provision
 
 import (
+	"bytes"
 	"context"
 	"os/exec"
 	"runtime"
@@ -27,10 +28,11 @@ func CheckWSLDistro(ctx context.Context) (found bool, err error) {
 		return false, nil
 	}
 
-	// wsl -l -q prints distro names UTF-16LE on Windows; decode
-	// defensively by stripping null bytes rather than assuming a
-	// specific encoding library is available.
-	cleaned := strings.ReplaceAll(string(out), "\x00", "")
+	// wsl -l -q prints distro names UTF-16LE on Windows, often with a
+	// leading byte-order mark; decode defensively by stripping both
+	// rather than assuming a specific encoding library is available.
+	raw := bytes.TrimPrefix(out, []byte{0xff, 0xfe})
+	cleaned := strings.ReplaceAll(string(raw), "\x00", "")
 	for _, line := range strings.Split(cleaned, "\n") {
 		if strings.TrimSpace(line) == PinnedWSLDistro {
 			return true, nil

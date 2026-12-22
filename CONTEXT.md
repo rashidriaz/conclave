@@ -95,6 +95,19 @@ ticket-status variant, Card needs a ticket-row variant - then add anything
 else a later screen export turns out to need. Don't build a variant
 speculatively for a screen that has no export yet.
 
+## Session scope split (2026-12-22)
+
+Per the user's request, a second Claude session is now working backend/
+infrastructure in its own git worktree, in parallel with this session.
+This session (the one maintaining these two files as of this entry)
+stays scoped to **frontend/design work only**: Storybook, theme tokens,
+the component pipeline (Button and onward), and anything else under
+`frontend/`. It does not touch backend code (`application/`, `platform/`,
+or `docs/decisions/` for backend topics) - that is the other session's.
+Both sessions update PROGRESS.md/CONTEXT.md so neither steps on the
+other's in-flight work; check the "Backend phases" and "Frontend" tables
+in PROGRESS.md before starting anything that could overlap.
+
 ## Design export gap (carried over, still unresolved)
 
 `D:\conclave\design\project\` has only one working export,

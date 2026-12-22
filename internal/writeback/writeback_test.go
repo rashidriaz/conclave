@@ -46,11 +46,17 @@ func TestWriteBackSucceedsWithOrchestratorAuthority(t *testing.T) {
 	}
 }
 
-func TestJiraTargetSendsPatchRequest(t *testing.T) {
-	var gotMethod, gotAuth string
+func TestJiraTargetLooksUpTransitionAndPosts(t *testing.T) {
+	var gotMethods []string
+	var gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotMethod = r.Method
+		gotMethods = append(gotMethods, r.Method)
 		gotAuth = r.Header.Get("Authorization")
+		if r.Method == http.MethodGet {
+			w.Header().Set("Content-Type", "application/json")
+			w.Write([]byte(`{"transitions":[{"id":"11","name":"In Progress"},{"id":"31","name":"Done"}]}`))
+			return
+		}
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	defer server.Close()
@@ -60,16 +66,33 @@ func TestJiraTargetSendsPatchRequest(t *testing.T) {
 	if err := client.WriteBack(ctx, "PROJ-1", "Done", "finished"); err != nil {
 		t.Fatalf("WriteBack: %v", err)
 	}
-	if gotMethod != http.MethodPatch {
-		t.Fatalf("method = %q, want PATCH", gotMethod)
+	if len(gotMethods) != 2 || gotMethods[0] != http.MethodGet || gotMethods[1] != http.MethodPost {
+		t.Fatalf("request methods = %v, want [GET POST]", gotMethods)
 	}
 	if gotAuth != "Bearer secret" {
 		t.Fatalf("auth header = %q, want Bearer secret", gotAuth)
 	}
 }
 
-func TestAzureDevOpsTargetSendsPatchRequest(t *testing.T) {
+func TestJiraTargetErrorsWhenNoMatchingTransition(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"transitions":[{"id":"11","name":"In Progress"}]}`))
+	}))
+	defer server.Close()
+
+	client := NewClient(JiraTarget{BaseURL: server.URL, Token: "secret"})
+	ctx := WithOrchestratorAuthority(context.Background())
+	if err := client.WriteBack(ctx, "PROJ-1", "Done", "finished"); err == nil {
+		t.Fatal("expected an error when no transition matches the requested status")
+	}
+}
+
+func TestAzureDevOpsTargetSendsJSONPatchContentType(t *testing.T) {
+	var gotContentType, gotMethod string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotContentType = r.Header.Get("Content-Type")
+		gotMethod = r.Method
 		w.WriteHeader(http.StatusOK)
 	}))
 	defer server.Close()
@@ -78,6 +101,12 @@ func TestAzureDevOpsTargetSendsPatchRequest(t *testing.T) {
 	ctx := WithOrchestratorAuthority(context.Background())
 	if err := client.WriteBack(ctx, "42", "Done", "finished"); err != nil {
 		t.Fatalf("WriteBack: %v", err)
+	}
+	if gotMethod != http.MethodPatch {
+		t.Fatalf("method = %q, want PATCH", gotMethod)
+	}
+	if gotContentType != "application/json-patch+json" {
+		t.Fatalf("content-type = %q, want application/json-patch+json", gotContentType)
 	}
 }
 

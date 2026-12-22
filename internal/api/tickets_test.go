@@ -51,6 +51,7 @@ func newTestServer(t *testing.T) *Server {
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}
+	t.Cleanup(func() { s.listener.Close() })
 	return s
 }
 
@@ -65,7 +66,6 @@ func TestTicketCRUD(t *testing.T) {
 		t.Fatalf("insert project: %v", err)
 	}
 
-	// Create.
 	createBody, _ := json.Marshal(createTicketRequest{ProjectID: projectID, Title: "first ticket"})
 	req := httptest.NewRequest(http.MethodPost, "/tickets", bytes.NewReader(createBody))
 	rec := httptest.NewRecorder()
@@ -81,14 +81,12 @@ func TestTicketCRUD(t *testing.T) {
 		t.Fatalf("unexpected created ticket: %+v", created)
 	}
 
-	// Get.
 	rec = httptest.NewRecorder()
 	s.routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/tickets/"+created.ID, nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("get: expected 200, got %d: %s", rec.Code, rec.Body)
 	}
 
-	// List.
 	rec = httptest.NewRecorder()
 	s.routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/tickets?project_id="+projectID, nil))
 	var listed []ticket
@@ -99,7 +97,6 @@ func TestTicketCRUD(t *testing.T) {
 		t.Fatalf("expected 1 ticket listed, got %d", len(listed))
 	}
 
-	// Update status.
 	closedStatus := "closed"
 	updateBody, _ := json.Marshal(updateTicketRequest{Status: &closedStatus})
 	rec = httptest.NewRecorder()
@@ -112,14 +109,12 @@ func TestTicketCRUD(t *testing.T) {
 		t.Fatalf("expected status closed, got %q", updated.Status)
 	}
 
-	// Delete.
 	rec = httptest.NewRecorder()
 	s.routes().ServeHTTP(rec, httptest.NewRequest(http.MethodDelete, "/tickets/"+created.ID, nil))
 	if rec.Code != http.StatusNoContent {
 		t.Fatalf("delete: expected 204, got %d: %s", rec.Code, rec.Body)
 	}
 
-	// Get after delete.
 	rec = httptest.NewRecorder()
 	s.routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/tickets/"+created.ID, nil))
 	if rec.Code != http.StatusNotFound {

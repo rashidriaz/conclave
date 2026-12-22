@@ -21,6 +21,13 @@ type Server struct {
 	hub      *Hub
 	listener net.Listener
 	httpSrv  *http.Server
+
+	// shutdown is closed by Start once its ctx is done, so a long-lived
+	// handler like streamRunEvents can exit promptly instead of relying on
+	// http.Server.Shutdown, which waits for active requests rather than
+	// cancelling them - an open SSE stream would otherwise survive the
+	// graceful-shutdown timeout and keep its subscription alive.
+	shutdown chan struct{}
 }
 
 // New binds Server to an OS-assigned loopback port. Call Start to begin
@@ -31,7 +38,7 @@ func New(pool *pgxpool.Pool) (*Server, error) {
 		return nil, fmt.Errorf("bind loopback listener: %w", err)
 	}
 
-	s := &Server{pool: pool, hub: NewHub(), listener: listener}
+	s := &Server{pool: pool, hub: NewHub(), listener: listener, shutdown: make(chan struct{})}
 	s.httpSrv = &http.Server{Handler: s.routes()}
 	return s, nil
 }
@@ -48,6 +55,7 @@ func (s *Server) Start(ctx context.Context) error {
 
 	select {
 	case <-ctx.Done():
+		close(s.shutdown)
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		return s.httpSrv.Shutdown(shutdownCtx)
@@ -85,6 +93,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /runs", s.createRun)
 	mux.HandleFunc("GET /runs/{id}", s.getRun)
 	mux.HandleFunc("PATCH /runs/{id}", s.updateRun)
+	mux.HandleFunc("DELETE /runs/{id}", s.deleteRun)
 	mux.HandleFunc("GET /runs/{id}/events", s.streamRunEvents)
 
 	return mux

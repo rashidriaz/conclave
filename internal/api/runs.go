@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -30,17 +31,23 @@ func scanRun(row pgx.Row) (run, error) {
 	return r, err
 }
 
+// listRuns lists runs for a ticket, or every run when ticket_id is omitted
+// - runs.ticket_id is nullable (ON DELETE SET NULL), so a run can outlive
+// its ticket and would otherwise become unreachable from any list.
 func (s *Server) listRuns(w http.ResponseWriter, r *http.Request) {
 	ticketID := r.URL.Query().Get("ticket_id")
-	if ticketID == "" {
-		writeError(w, http.StatusBadRequest, "ticket_id query parameter is required")
-		return
-	}
 
-	rows, err := s.pool.Query(r.Context(),
-		`SELECT `+runColumns+` FROM runs WHERE ticket_id = $1 ORDER BY created_at`, ticketID)
+	var rows pgx.Rows
+	var err error
+	if ticketID != "" {
+		rows, err = s.pool.Query(r.Context(),
+			`SELECT `+runColumns+` FROM runs WHERE ticket_id = $1 ORDER BY created_at`, ticketID)
+	} else {
+		rows, err = s.pool.Query(r.Context(),
+			`SELECT `+runColumns+` FROM runs ORDER BY created_at`)
+	}
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "list runs: "+err.Error())
+		writeDBError(w, "list runs", err)
 		return
 	}
 	defer rows.Close()
@@ -49,13 +56,13 @@ func (s *Server) listRuns(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		ru, err := scanRun(rows)
 		if err != nil {
-			writeError(w, http.StatusInternalServerError, "scan run: "+err.Error())
+			writeDBError(w, "scan run", err)
 			return
 		}
 		runs = append(runs, ru)
 	}
 	if err := rows.Err(); err != nil {
-		writeError(w, http.StatusInternalServerError, "list runs: "+err.Error())
+		writeDBError(w, "list runs", err)
 		return
 	}
 
@@ -82,7 +89,7 @@ func (s *Server) createRun(w http.ResponseWriter, r *http.Request) {
 		`INSERT INTO runs (ticket_id, kind) VALUES ($1, $2) RETURNING `+runColumns,
 		req.TicketID, req.Kind))
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "create run: "+err.Error())
+		writeDBError(w, "create run", err)
 		return
 	}
 
@@ -99,7 +106,7 @@ func (s *Server) getRun(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusNotFound, "run not found")
 			return
 		}
-		writeError(w, http.StatusInternalServerError, "get run: "+err.Error())
+		writeDBError(w, "get run", err)
 		return
 	}
 
@@ -114,6 +121,10 @@ type updateRunRequest struct {
 // a finished_at timestamp.
 var terminalRunStatuses = map[string]bool{"completed": true, "failed": true, "cancelled": true}
 
+// updateRun sets a run's status. started_at is set the first time a run
+// moves to "running"; finished_at is set the first time it reaches a
+// terminal status. Both use COALESCE so a later update to the same status
+// doesn't reset the timestamp already recorded.
 func (s *Server) updateRun(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
@@ -127,10 +138,6 @@ func (s *Server) updateRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// started_at is set the first time a run moves to "running"; finished_at
-	// is set the first time it reaches a terminal status. Both use
-	// COALESCE so a later update to the same status doesn't reset the
-	// timestamp already recorded.
 	setStartedAt := *req.Status == "running"
 	setFinishedAt := terminalRunStatuses[*req.Status]
 
@@ -147,11 +154,27 @@ func (s *Server) updateRun(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusNotFound, "run not found")
 			return
 		}
-		writeError(w, http.StatusInternalServerError, "update run: "+err.Error())
+		writeDBError(w, "update run", err)
 		return
 	}
 
 	writeJSON(w, http.StatusOK, ru)
+}
+
+func (s *Server) deleteRun(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+
+	tag, err := s.pool.Exec(r.Context(), `DELETE FROM runs WHERE id = $1`, id)
+	if err != nil {
+		writeDBError(w, "delete run", err)
+		return
+	}
+	if tag.RowsAffected() == 0 {
+		writeError(w, http.StatusNotFound, "run not found")
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // streamRunEvents streams runID's events as Server-Sent Events. It does not
@@ -181,10 +204,27 @@ func (s *Server) streamRunEvents(w http.ResponseWriter, r *http.Request) {
 			if !ok {
 				return
 			}
-			fmt.Fprintf(w, "data: %s\n\n", data)
+			if err := writeSSEEvent(w, data); err != nil {
+				return
+			}
 			flusher.Flush()
 		case <-r.Context().Done():
 			return
+		case <-s.shutdown:
+			return
 		}
 	}
+}
+
+// writeSSEEvent writes data as one SSE event. Per the event-stream format,
+// each line of a multi-line payload needs its own "data:" prefix, or every
+// line after the first is silently dropped by the client.
+func writeSSEEvent(w http.ResponseWriter, data []byte) error {
+	for _, line := range bytes.Split(data, []byte("\n")) {
+		if _, err := fmt.Fprintf(w, "data: %s\n", line); err != nil {
+			return err
+		}
+	}
+	_, err := fmt.Fprint(w, "\n")
+	return err
 }

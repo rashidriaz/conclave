@@ -39,13 +39,19 @@ func (h *Hub) Subscribe(runID string) (ch <-chan []byte, unsubscribe func()) {
 }
 
 // Publish sends data to every current subscriber of runID. A subscriber
-// whose buffer is full is skipped rather than blocking the publisher.
+// whose buffer is full is skipped rather than blocking the publisher. data
+// is copied before fan-out, so the caller is free to reuse or mutate its
+// backing array once Publish returns.
 func (h *Hub) Publish(runID string, data []byte) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if len(h.subs[runID]) == 0 {
+		return
+	}
+	owned := append([]byte(nil), data...)
 	for c := range h.subs[runID] {
 		select {
-		case c <- data:
+		case c <- owned:
 		default:
 		}
 	}

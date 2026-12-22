@@ -29,7 +29,7 @@ func (s *Server) listTickets(w http.ResponseWriter, r *http.Request) {
 		`SELECT id, project_id, title, status, created_at FROM tickets
 		 WHERE project_id = $1 ORDER BY created_at`, projectID)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "list tickets: "+err.Error())
+		writeDBError(w, "list tickets", err)
 		return
 	}
 	defer rows.Close()
@@ -38,13 +38,13 @@ func (s *Server) listTickets(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var t ticket
 		if err := rows.Scan(&t.ID, &t.ProjectID, &t.Title, &t.Status, &t.CreatedAt); err != nil {
-			writeError(w, http.StatusInternalServerError, "scan ticket: "+err.Error())
+			writeDBError(w, "scan ticket", err)
 			return
 		}
 		tickets = append(tickets, t)
 	}
 	if err := rows.Err(); err != nil {
-		writeError(w, http.StatusInternalServerError, "list tickets: "+err.Error())
+		writeDBError(w, "list tickets", err)
 		return
 	}
 
@@ -74,7 +74,7 @@ func (s *Server) createTicket(w http.ResponseWriter, r *http.Request) {
 		req.ProjectID, req.Title,
 	).Scan(&t.ID, &t.ProjectID, &t.Title, &t.Status, &t.CreatedAt)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "create ticket: "+err.Error())
+		writeDBError(w, "create ticket", err)
 		return
 	}
 
@@ -93,7 +93,7 @@ func (s *Server) getTicket(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusNotFound, "ticket not found")
 			return
 		}
-		writeError(w, http.StatusInternalServerError, "get ticket: "+err.Error())
+		writeDBError(w, "get ticket", err)
 		return
 	}
 
@@ -132,7 +132,7 @@ func (s *Server) updateTicket(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusNotFound, "ticket not found")
 			return
 		}
-		writeError(w, http.StatusInternalServerError, "update ticket: "+err.Error())
+		writeDBError(w, "update ticket", err)
 		return
 	}
 
@@ -144,7 +144,7 @@ func (s *Server) deleteTicket(w http.ResponseWriter, r *http.Request) {
 
 	tag, err := s.pool.Exec(r.Context(), `DELETE FROM tickets WHERE id = $1`, id)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "delete ticket: "+err.Error())
+		writeDBError(w, "delete ticket", err)
 		return
 	}
 	if tag.RowsAffected() == 0 {

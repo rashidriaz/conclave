@@ -28,9 +28,10 @@ func TestHubPublishesOnlyToSubscribersOfItsRun(t *testing.T) {
 	}
 }
 
+// TestHubPublishToUnsubscribedRunIsANoop confirms Publish to a run with no
+// subscriber neither panics nor blocks.
 func TestHubPublishToUnsubscribedRunIsANoop(t *testing.T) {
 	h := NewHub()
-	// No subscriber for "ghost" - must not panic or block.
 	h.Publish("ghost", []byte("data"))
 }
 

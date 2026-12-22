@@ -29,7 +29,7 @@ func (s *Server) listSubTasks(w http.ResponseWriter, r *http.Request) {
 		`SELECT id, ticket_id, title, status, created_at FROM sub_tasks
 		 WHERE ticket_id = $1 ORDER BY created_at`, ticketID)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "list sub-tasks: "+err.Error())
+		writeDBError(w, "list sub-tasks", err)
 		return
 	}
 	defer rows.Close()
@@ -38,13 +38,13 @@ func (s *Server) listSubTasks(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var st subTask
 		if err := rows.Scan(&st.ID, &st.TicketID, &st.Title, &st.Status, &st.CreatedAt); err != nil {
-			writeError(w, http.StatusInternalServerError, "scan sub-task: "+err.Error())
+			writeDBError(w, "scan sub-task", err)
 			return
 		}
 		subTasks = append(subTasks, st)
 	}
 	if err := rows.Err(); err != nil {
-		writeError(w, http.StatusInternalServerError, "list sub-tasks: "+err.Error())
+		writeDBError(w, "list sub-tasks", err)
 		return
 	}
 
@@ -74,7 +74,7 @@ func (s *Server) createSubTask(w http.ResponseWriter, r *http.Request) {
 		req.TicketID, req.Title,
 	).Scan(&st.ID, &st.TicketID, &st.Title, &st.Status, &st.CreatedAt)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "create sub-task: "+err.Error())
+		writeDBError(w, "create sub-task", err)
 		return
 	}
 
@@ -93,7 +93,7 @@ func (s *Server) getSubTask(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusNotFound, "sub-task not found")
 			return
 		}
-		writeError(w, http.StatusInternalServerError, "get sub-task: "+err.Error())
+		writeDBError(w, "get sub-task", err)
 		return
 	}
 
@@ -132,7 +132,7 @@ func (s *Server) updateSubTask(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusNotFound, "sub-task not found")
 			return
 		}
-		writeError(w, http.StatusInternalServerError, "update sub-task: "+err.Error())
+		writeDBError(w, "update sub-task", err)
 		return
 	}
 
@@ -144,7 +144,7 @@ func (s *Server) deleteSubTask(w http.ResponseWriter, r *http.Request) {
 
 	tag, err := s.pool.Exec(r.Context(), `DELETE FROM sub_tasks WHERE id = $1`, id)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "delete sub-task: "+err.Error())
+		writeDBError(w, "delete sub-task", err)
 		return
 	}
 	if tag.RowsAffected() == 0 {

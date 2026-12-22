@@ -43,7 +43,6 @@ func (a *App) Startup(ctx context.Context) {
 		log.Printf("startup: start embedded postgres: %v", err)
 		return
 	}
-	a.db = instance
 
 	if execPath, err := os.Executable(); err == nil {
 		pgvectorDir := filepath.Join(filepath.Dir(execPath), "resources", "pgvector")
@@ -57,12 +56,36 @@ func (a *App) Startup(ctx context.Context) {
 	pool, err := instance.Pool(ctx)
 	if err != nil {
 		log.Printf("startup: open connection pool: %v", err)
+		if stopErr := instance.Stop(); stopErr != nil {
+			log.Printf("startup: stop embedded postgres after pool failure: %v", stopErr)
+		}
 		return
 	}
-	a.pool = pool
 
 	if err := db.Migrate(ctx, pool); err != nil {
 		log.Printf("startup: migrate: %v", err)
+		pool.Close()
+		if stopErr := instance.Stop(); stopErr != nil {
+			log.Printf("startup: stop embedded postgres after migration failure: %v", stopErr)
+		}
+		return
+	}
+
+	a.db = instance
+	a.pool = pool
+}
+
+// Shutdown is called when the app is closing. It releases the connection
+// pool and stops Conclave's own embedded Postgres instance so a later
+// launch can bind the same port again.
+func (a *App) Shutdown(ctx context.Context) {
+	if a.pool != nil {
+		a.pool.Close()
+	}
+	if a.db != nil {
+		if err := a.db.Stop(); err != nil {
+			log.Printf("shutdown: stop embedded postgres: %v", err)
+		}
 	}
 }
 

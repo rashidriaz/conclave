@@ -49,6 +49,9 @@ func InstallExtension(binariesPath, sourceDir string) error {
 	if err != nil {
 		return fmt.Errorf("glob sql files: %w", err)
 	}
+	if len(sqlFiles) == 0 {
+		return fmt.Errorf("no sql files found in %s", filepath.Join(sourceDir, "sql"))
+	}
 	for _, sqlFile := range sqlFiles {
 		if err := copyFile(sqlFile, filepath.Join(shareExtDir, filepath.Base(sqlFile))); err != nil {
 			return fmt.Errorf("install %s: %w", filepath.Base(sqlFile), err)
@@ -58,6 +61,9 @@ func InstallExtension(binariesPath, sourceDir string) error {
 	return nil
 }
 
+// copyFile copies src to dst via a temporary file in the same directory,
+// then renames it into place, so a failed or interrupted copy never leaves
+// dst half-written or clobbers a previously working file.
 func copyFile(src, dst string) error {
 	in, err := os.Open(src)
 	if err != nil {
@@ -65,12 +71,20 @@ func copyFile(src, dst string) error {
 	}
 	defer in.Close()
 
-	out, err := os.Create(dst)
+	tmp, err := os.CreateTemp(filepath.Dir(dst), filepath.Base(dst)+".tmp-*")
 	if err != nil {
 		return err
 	}
-	defer out.Close()
+	tmpPath := tmp.Name()
+	defer os.Remove(tmpPath)
 
-	_, err = io.Copy(out, in)
-	return err
+	if _, err := io.Copy(tmp, in); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return fmt.Errorf("close %s: %w", tmpPath, err)
+	}
+
+	return os.Rename(tmpPath, dst)
 }

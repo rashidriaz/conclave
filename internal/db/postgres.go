@@ -4,6 +4,8 @@ package db
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -13,11 +15,38 @@ import (
 )
 
 const (
-	defaultPort     = 55432
-	defaultUser     = "conclave"
-	defaultPassword = "conclave"
-	defaultDBName   = "conclave"
+	defaultPort   = 55432
+	defaultUser   = "conclave"
+	defaultDBName = "conclave"
 )
+
+// passwordFile holds this installation's generated Postgres password, so
+// other local users can't connect using a password shared across every
+// Conclave install.
+const passwordFile = "postgres.password"
+
+// loadOrCreatePassword returns dataDir's persisted password, generating and
+// saving a new random one on first run.
+func loadOrCreatePassword(dataDir string) (string, error) {
+	path := filepath.Join(dataDir, passwordFile)
+
+	if existing, err := os.ReadFile(path); err == nil {
+		return string(existing), nil
+	} else if !os.IsNotExist(err) {
+		return "", fmt.Errorf("read password file: %w", err)
+	}
+
+	buf := make([]byte, 32)
+	if _, err := rand.Read(buf); err != nil {
+		return "", fmt.Errorf("generate password: %w", err)
+	}
+	password := hex.EncodeToString(buf)
+
+	if err := os.WriteFile(path, []byte(password), 0o600); err != nil {
+		return "", fmt.Errorf("write password file: %w", err)
+	}
+	return password, nil
+}
 
 // postgresVersion is pinned explicitly, rather than left to the embedded
 // Postgres library's default, because decision 0011's CI-built pgvector
@@ -29,6 +58,7 @@ const postgresVersion = embeddedpostgres.V17
 type Instance struct {
 	postgres     *embeddedpostgres.EmbeddedPostgres
 	port         uint32
+	password     string
 	binariesPath string
 }
 
@@ -40,11 +70,16 @@ func Start(dataDir string) (*Instance, error) {
 		return nil, fmt.Errorf("create data dir: %w", err)
 	}
 
+	password, err := loadOrCreatePassword(dataDir)
+	if err != nil {
+		return nil, fmt.Errorf("load postgres password: %w", err)
+	}
+
 	binariesPath := filepath.Join(dataDir, "binaries")
 	cfg := embeddedpostgres.DefaultConfig().
 		Version(postgresVersion).
 		Username(defaultUser).
-		Password(defaultPassword).
+		Password(password).
 		Database(defaultDBName).
 		Port(defaultPort).
 		DataPath(filepath.Join(dataDir, "pgdata")).
@@ -56,7 +91,7 @@ func Start(dataDir string) (*Instance, error) {
 		return nil, fmt.Errorf("start embedded postgres: %w", err)
 	}
 
-	return &Instance{postgres: pg, port: defaultPort, binariesPath: binariesPath}, nil
+	return &Instance{postgres: pg, port: defaultPort, password: password, binariesPath: binariesPath}, nil
 }
 
 // BinariesPath returns the directory this instance extracted its Postgres
@@ -74,7 +109,7 @@ func (i *Instance) Stop() error {
 // ConnString returns the connection string for this instance.
 func (i *Instance) ConnString() string {
 	return fmt.Sprintf("postgres://%s:%s@localhost:%d/%s?sslmode=disable",
-		defaultUser, defaultPassword, i.port, defaultDBName)
+		defaultUser, i.password, i.port, defaultDBName)
 }
 
 // Pool opens a connection pool to this instance.

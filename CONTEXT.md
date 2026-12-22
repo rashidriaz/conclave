@@ -261,3 +261,23 @@ parsing before opening the PR. The Settings "Manage agent CLIs" UI the
 issue also calls for is unbuilt (needs a `Settings.dc.html` mockup that
 doesn't exist - see "Design export gap") and frontend anyway, not this
 session's to do.
+
+## Phase 9 (CV-15): project/ticket lifecycle & archiving (2026-12-22)
+
+Landed as PR #41 on `feat/CV-15-project-ticket-lifecycle` (branched from
+CV-14's tip). New `internal/lifecycle` package: per-project TTL
+(`projects.ttl_days`, default 90) and `archive_path`; `ArchiveDue`
+compresses (stdlib tar+gzip) a terminal run's artifact once its
+project's TTL elapses and deletes the original, reusing
+`runs.finished_at` as the "terminal" signal instead of adding a second
+state concept; `RestoreArtifact` lazily decompresses on reopen and
+restarts the TTL via `restored_at`; `RecoverIncomplete` is the startup
+crash-recovery sweep for the `"archiving"`/`"restoring"` flags.
+Migration `0006_lifecycle.sql`.
+
+Codex's review loop hit its spend cap entirely again this round (third
+phase in a row - gone for the rest of this session, it looks like).
+Self-reviewed and fixed a real race before opening the PR: two
+overlapping `ArchiveDue` sweeps could both claim the same artifact
+between the candidate query and the claim; both status-transition
+updates are now conditional on the expected prior status.

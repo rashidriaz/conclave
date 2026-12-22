@@ -28,7 +28,7 @@ Notion"). Every ticket from CV-18 on is created in Notion, not GitHub.
 | CV-12 | Phase 6: context assembly + RAG | #7 / PR #37 | In Review |
 | CV-13 | Phase 7: HITL, review council, write-back rule | #8 / PR #39 | In Review |
 | CV-14 | Phase 8: installer & CLI provisioning | #9 / PR #40 | In Review |
-| CV-15 | Phase 9 | #10 / — | Backlog |
+| CV-15 | Phase 9: project/ticket lifecycle & archiving | #10 / PR #41 | In Review |
 | CV-16 | Phase 10 | #11 / — | Backlog |
 | CV-17 | Pre-commit/pre-push hooks + conventions | #20 / PR #21 | Done (merged) |
 | CV-18 | Switch ticket tracking to Notion | — | In Progress |
@@ -60,6 +60,7 @@ its PR is stacked after #27/#28 in this table.
 | CV-12 | `feat/CV-12-context-assembly-rag` | open (PR #37, branched from #29's tip) |
 | CV-13 | `feat/CV-13-hitl-review-writeback` | open (PR #39, branched from CV-12's tip) |
 | CV-14 | `feat/CV-14-cli-provisioning` | open (PR #40, branched from CV-13's tip) |
+| CV-15 | `feat/CV-15-project-ticket-lifecycle` | open (PR #41, branched from CV-14's tip) |
 | #30 | `docs/1-branch-protection-rulesets` | open (not applied — GitHub Pro/public still blocked, CV-1) |
 | #31 | `docs/1-progress-and-context-files` | open |
 | CV-18 | `chore/CV-18-notion-ticket-tracking` | open |

@@ -11,6 +11,11 @@ rewrites the other's entries.
 
 ## Backend
 
+- CV-39 — structured logging (`internal/clog`): `log/slog` wrapped to force JSON output, attach
+  `service`/`correlation_id` fields, and enforce level discipline (Error/Warning/Info/Debug).
+  `Error` always requires a structured `error` value and captures a stack trace via
+  `runtime/debug.Stack()`. `internal/app.go` now logs through it instead of the stdlib `log`
+  package.
 - CV-38 — typed configuration (`internal/config`): a `Config` struct per module (starting with
   `DatabaseConfig`), loaded from a YAML file with environment-variable override
   (`CONCLAVE_DATABASE_URL` still wins). `internal/app.go`'s Wails `Startup` now calls

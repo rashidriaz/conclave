@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-25, PR #50 — Badge component: 5 semantic variants (neutral/info/warning/success/danger)
+  mapped to ticket statuses; 5 tests, 6 Storybook stories, light/dark screenshots. First of
+  CV-25's feedback-component batch (Toast, Alert, Modal, Tooltip still to come).
 - CV-24, PR #49 — Search component: magnifier icon, clear button, controlled-only; 7 tests, 4
   Storybook stories (controlled wrapper), light/dark screenshots. **CV-24 (Core form components)
   is now complete** — Checkbox, Textarea, RadioGroup, Select, Search, one PR each.

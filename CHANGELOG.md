@@ -42,6 +42,10 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-28, PR #66 — Planning screen: Jira summary + acceptance criteria, local
+  sub-task proposal, and a scripted agent-chat panel with a Claude/Codex picker,
+  mirroring the design export's own demo behavior. 8 tests, 1 Storybook story,
+  light/dark screenshots.
 - CV-27, PR #65 — Screen-porting begins: ports the Sidebar + Tickets (Main) screen
   from `design/project/Main.dc.html`. Adds the `AppShell` layout and `TicketBoard`
   screen (composed from Avatar/Badge/Card/SidebarNav), now the app's real entry

@@ -42,6 +42,10 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-31, PR #94 — Run Detail (4 tabs: Overview/Logs/Context/Decisions, HITL-off
+  banner) + Sub-task Detail (editable title/description, status picker, assignee
+  toggle, comment composer) screens, composed from Badge/Tabs/Input/Textarea.
+  17 tests total, 3 Storybook stories, screenshots.
 - CV-30, PR #84 — Orchestration screen: Table/Graph view toggle, status filters,
   Spawn-run dialog (3-way mode toggle, HITL switch), composed from
   Table/Badge/Avatar/Modal/Select. 7 tests, 1 Storybook story, screenshots.

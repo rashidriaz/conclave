@@ -112,7 +112,7 @@ branches reused. Table collapsed to match.
 | F10 | Screen: Roles (CV-32) | PR #97 | open |
 | F11 | Screen: Secrets (CV-33) | PR #98 | open |
 | F12 | Screen: Settings (CV-34) | PR #99 | open |
-| F13+ | Remaining screen-porting tickets (CV-35) | — | not started |
+| F13 | Screens: PR Reviews + PR Detail (CV-35) | PR #100 | open — **all screen-porting (CV-27-35) complete** |
 
 Stack order: #73 (CV-10) -> #74 (CV-24) -> #75 (CV-25) -> #76 (CV-26) -> #77
 (CV-27) -> #78 (CV-28) -> #79 (CV-29), each based on the previous. Going

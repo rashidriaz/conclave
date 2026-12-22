@@ -161,3 +161,66 @@ in PROGRESS.md before starting anything that could overlap.
 exist as files, and `canvas.json` confirms only one board is registered.
 This blocks page-level work for every screen but Tickets; it does not
 block the component-library work above.
+
+## Stack ancestry does not match PR base chain (2026-12-22, found while starting CV-12)
+
+The "PR stacking" entry above describes retargeting `base` purely for
+review order, and says that's safe "as long as a real common ancestor
+exists" - checked that assumption while branching for Phase 6 and it's
+false for part of the chain. `git merge-base --is-ancestor
+origin/feat/3-subprocess-core origin/feat/4-http-sse-api` and the
+equivalent check against `feat/6-git-worktree` both say NO: each of
+`feat/3-subprocess-core`, `feat/4-http-sse-api`, and
+`feat/6-git-worktree` was actually built directly on top of
+`feat/2-db-foundation` (plus its own later fixup commits), not on top of
+the previous phase's branch. Only `feat/2-db-foundation` is a genuine
+ancestor of `feat/6-git-worktree`. PR #29's `base: feat/4-http-sse-api`
+is cosmetic - diffing it on GitHub still works (there is a common
+ancestor, `feat/2-db-foundation`, so the diff math holds), but the actual
+file tree on `feat/6-git-worktree` has no `internal/orchestrator` or
+`internal/api` package at all.
+
+Practical effect: `feat/CV-12-context-assembly-rag` (branched from
+`feat/6-git-worktree`'s tip, per this session's task instructions) has
+Phases 0-1 and 5's code, not Phases 2-3's. `internal/retrieval` (CV-12)
+was written as a self-contained package with no dependency on
+`internal/orchestrator`/`internal/api`, the same "ship the package,
+defer the wiring" pattern Phase 5's `internal/git` already uses, so this
+didn't block Phase 6. It will matter for whichever phase first needs to
+actually call into the orchestrator (CV-13/Phase 7's HITL hook looks like
+the first candidate) - that work should happen on a branch descending
+from `feat/4-http-sse-api`'s real tip, not from `feat/6-git-worktree`,
+or should start by merging the two lines together. Not fixing the
+existing PRs' base fields or rebasing anything now - out of scope for
+CV-12, and `develop` still has none of Phases 1-5 merged in yet anyway,
+so there's no urgency to reconcile this before a real merge happens.
+
+## Phase 6 (CV-12): context assembly + RAG (2026-12-22)
+
+Landed as PR #37 on `feat/CV-12-context-assembly-rag`
+(branched from `feat/6-git-worktree`'s tip - see "Stack ancestry" above
+for why that branch lacks Phases 2-3's code, and why that didn't matter
+here). New `internal/retrieval` package: bounded-hop recursive-CTE graph
+traversal over a new `links` table (decision 0006), a local CPU-only
+feature-hashing embedder (decision 0013, not a real sentence-transformer
+- see that decision for the ceiling and upgrade path), pgvector
+similarity ranking scoped per project, greedy token-budget context fill
+with playbooks prioritized in full, and a retention-horizon
+summarization job (truncation stand-in for the summarizer - no LLM call
+yet, same reason as above). Migration `0004_context_graph.sql` also
+re-dimensions `requirements.embedding` from 1536 to 384 - that column had
+no writer anywhere yet, so this isn't a breaking change to real data.
+
+Ran a Codex review pass before opening the PR (same pattern as prior
+phases) and fixed what it found genuinely warranted: a cross-project
+content-leak through unscoped ranking queries, a seed-revisit bug in
+undirected-cycle traversal, byte-unsafe UTF-8 truncation, a race-unsafe
+retention UPDATE, an oversized-playbook bug, NaN-sorts-first on
+degenerate embeddings, and missing negative-input clamps. Full list in
+PR #37's second commit message.
+
+Flagged, not fixed, in PR #37 (see PROGRESS.md's "Known gap" note): no CI
+job actually runs the pgvector-backed tests (Phase 1's included) against
+the artifact `pgvector-build.yml` produces - they've only ever run
+locally. Worth its own ticket if the user wants it addressed; didn't
+create one unprompted since it spans every phase, not just CV-12.

@@ -42,6 +42,10 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-26, PR #55 — Avatar component: image or initials fallback, 3 sizes, optional status dot; 7
+  tests, 5 Storybook stories, light/dark screenshots. First of CV-26's data-display batch (Table
+  row, Card, Tabs, Filter pills, Pagination, Empty state, Agent chip, Progress/Spinner, Sidebar
+  nav states still to come).
 - CV-25, PR #54 — Modal component: backdrop click / Escape / close button to dismiss, Tab focus
   trap, focus restored to the trigger on close, `useId()`-scoped `aria-labelledby`; 9 tests, 2
   Storybook stories, light/dark screenshots. **CV-25 (Feedback components) is now complete** —

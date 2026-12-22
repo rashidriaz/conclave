@@ -34,12 +34,20 @@ func TestSpawnStreamsOutputAndEnv(t *testing.T) {
 		t.Fatalf("spawn: %v", err)
 	}
 
+	// Drain both streams concurrently: draining them sequentially can
+	// deadlock a real subprocess that writes enough to the stream read
+	// second to fill its OS pipe buffer before this test gets to it.
 	var lines []string
-	for line := range proc.Stdout {
-		lines = append(lines, line)
-	}
+	stdoutDone := make(chan struct{})
+	go func() {
+		defer close(stdoutDone)
+		for line := range proc.Stdout {
+			lines = append(lines, line)
+		}
+	}()
 	for range proc.Stderr {
 	}
+	<-stdoutDone
 
 	if err := <-proc.Done; err != nil {
 		t.Fatalf("process exited with error: %v", err)

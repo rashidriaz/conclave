@@ -1,6 +1,9 @@
 package orchestrator
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"fmt"
+)
 
 // Event is one parsed line of a CLI's line-delimited JSON output
 // (e.g. claude/codex --output-format stream-json). Fields are kept
@@ -15,7 +18,7 @@ type Event map[string]any
 func ParseEvent(line string) (Event, error) {
 	var event Event
 	if err := json.Unmarshal([]byte(line), &event); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("parse event: %w", err)
 	}
 	return event, nil
 }

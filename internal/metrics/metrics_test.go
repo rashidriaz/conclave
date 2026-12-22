@@ -2,7 +2,6 @@ package metrics
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 
@@ -11,32 +10,8 @@ import (
 	"conclave/internal/db"
 )
 
-const pgvectorDirEnvVar = "CONCLAVE_PGVECTOR_DIR"
-
 func setupPool(t *testing.T) *pgxpool.Pool {
-	t.Helper()
-	if os.Getenv(pgvectorDirEnvVar) == "" {
-		t.Skipf("%s not set; point it at a CI-built pgvector extension to run this test", pgvectorDirEnvVar)
-	}
-
-	ctx := context.Background()
-	instance, err := db.Start(t.TempDir())
-	if err != nil {
-		t.Fatalf("start embedded postgres: %v", err)
-	}
-	t.Cleanup(func() { instance.Stop() })
-	if err := db.InstallExtension(instance.BinariesPath(), os.Getenv(pgvectorDirEnvVar)); err != nil {
-		t.Fatalf("install pgvector extension: %v", err)
-	}
-	pool, err := instance.Pool(ctx)
-	if err != nil {
-		t.Fatalf("open pool: %v", err)
-	}
-	t.Cleanup(pool.Close)
-	if err := db.Migrate(ctx, pool); err != nil {
-		t.Fatalf("migrate: %v", err)
-	}
-	return pool
+	return db.TestPool(t)
 }
 
 func setupProject(t *testing.T, pool *pgxpool.Pool) string {

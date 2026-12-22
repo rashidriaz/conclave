@@ -2,36 +2,14 @@ package review
 
 import (
 	"context"
-	"os"
 	"testing"
 
 	"conclave/internal/db"
 )
 
-const pgvectorDirEnvVar = "CONCLAVE_PGVECTOR_DIR"
-
 func TestRecordAssignmentAndVerdict(t *testing.T) {
-	if os.Getenv(pgvectorDirEnvVar) == "" {
-		t.Skipf("%s not set; point it at a CI-built pgvector extension to run this test", pgvectorDirEnvVar)
-	}
-
+	pool := db.TestPool(t)
 	ctx := context.Background()
-	instance, err := db.Start(t.TempDir())
-	if err != nil {
-		t.Fatalf("start embedded postgres: %v", err)
-	}
-	t.Cleanup(func() { instance.Stop() })
-	if err := db.InstallExtension(instance.BinariesPath(), os.Getenv(pgvectorDirEnvVar)); err != nil {
-		t.Fatalf("install pgvector extension: %v", err)
-	}
-	pool, err := instance.Pool(ctx)
-	if err != nil {
-		t.Fatalf("open pool: %v", err)
-	}
-	t.Cleanup(pool.Close)
-	if err := db.Migrate(ctx, pool); err != nil {
-		t.Fatalf("migrate: %v", err)
-	}
 
 	var projectID string
 	if err := pool.QueryRow(ctx, `INSERT INTO projects (name) VALUES ($1) RETURNING id`, "review-test").Scan(&projectID); err != nil {

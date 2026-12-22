@@ -22,19 +22,32 @@ type Status struct {
 	Err       error
 }
 
+// PostgresStatus is the native-Postgres check's outcome (decision 0015).
+// Unlike the CLI Statuses, Conclave never installs Postgres itself, so
+// this only ever reports what it found.
+type PostgresStatus struct {
+	Version   string
+	Found     bool
+	VersionOK bool
+}
+
 // Report is the outcome of one Provision call.
 type Report struct {
 	Statuses      []Status
+	Postgres      PostgresStatus
 	WSLDistroOK   bool
 	WSLDistroErr  error
 	WSLDistroSeen bool
 }
 
 // Provision detects each CLI the Selection wants, installs it if
-// missing, and - if Codex is wanted and this is Windows - checks for
-// the pinned WSL distro Codex needs there. It never installs the WSL
-// distro itself: that needs the Windows optional-feature flow (and
-// possibly a reboot), which no installer step should trigger silently.
+// missing, checks for a native Postgres install (always - decision 0015
+// made it a required dependency, not optional per Selection), and - if
+// Codex is wanted and this is Windows - checks for the pinned WSL distro
+// Codex needs there. It never installs the WSL distro itself: that needs
+// the Windows optional-feature flow (and possibly a reboot), which no
+// installer step should trigger silently. It never installs Postgres
+// itself either, for the same reason DetectPostgres documents.
 func Provision(ctx context.Context, sel Selection) Report {
 	var report Report
 
@@ -49,6 +62,9 @@ func Provision(ctx context.Context, sel Selection) Report {
 			report.WSLDistroOK, report.WSLDistroErr = CheckWSLDistro(ctx)
 		}
 	}
+
+	version, found, versionOK := DetectPostgres(ctx)
+	report.Postgres = PostgresStatus{Version: version, Found: found, VersionOK: versionOK}
 
 	return report
 }

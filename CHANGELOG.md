@@ -11,6 +11,13 @@ rewrites the other's entries.
 
 ## Backend
 
+- CV-37 — native Postgres required dependency, reverses decisions 0004/0008-0011 (see
+  [decision 0015](docs/decisions/0015-native-postgres-required-dependency.md)). Removes
+  embedded Postgres and the CI-built-pgvector pipeline; `internal/db.Connect`/
+  `EnsureVectorExtension` connect to and verify a native Postgres 17+; `internal/db.TestPool`
+  gives every DB-backed test a schema-isolated connection via `CONCLAVE_TEST_DATABASE_URL`;
+  `internal/provision.DetectPostgres` adds an installer heads-up check. Not yet Codex-reviewed
+  (workspace spend cap).
 - CV-16, PR #43 — Phase 10: observability dashboard v1 baseline (`internal/metrics`: token/cost
   recording, hourly usage + spike detection, peak/off-peak breakdown, downtime gaps,
   per-provider resource use).

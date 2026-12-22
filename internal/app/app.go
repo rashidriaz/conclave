@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"path/filepath"
 	"sync"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -13,17 +12,23 @@ import (
 	"conclave/internal/db"
 )
 
+// databaseURLEnvVar names the native Postgres connection string Conclave
+// connects to (decision 0015: native Postgres is a required but
+// externally-provisioned dependency, no longer managed by Conclave itself).
+// CV-38 (typed configuration) will move this into a proper config file;
+// this env var is the interim wiring.
+const databaseURLEnvVar = "CONCLAVE_DATABASE_URL"
+
 // App struct
 type App struct {
 	ctx context.Context
 
-	// mu guards db, pool and shuttingDown. Wails runs OnStartup
-	// asynchronously, so Shutdown can run concurrently with, or before,
-	// Startup finishes provisioning Postgres; without this lock Shutdown
-	// could read db/pool while Startup is still writing them, or Startup
-	// could publish a now-orphaned instance after Shutdown already ran.
+	// mu guards pool and shuttingDown. Wails runs OnStartup asynchronously,
+	// so Shutdown can run concurrently with, or before, Startup finishes
+	// connecting; without this lock Shutdown could read pool while Startup
+	// is still writing it, or Startup could publish a pool nobody closes
+	// after Shutdown already ran.
 	mu           sync.Mutex
-	db           *db.Instance
 	pool         *pgxpool.Pool
 	shuttingDown bool
 }
@@ -34,87 +39,60 @@ func New() *App {
 }
 
 // Startup is called when the app starts. The context is saved so we can
-// call the runtime methods, and Conclave's own embedded Postgres instance
-// is provisioned, has pgvector installed if a CI-built release is present
-// alongside the binary, and is migrated.
+// call the runtime methods, and Conclave connects to the native Postgres
+// named by CONCLAVE_DATABASE_URL, ensures pgvector is available, and
+// applies migrations.
 func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
 
-	dataDir, err := os.UserConfigDir()
-	if err != nil {
-		log.Printf("startup: resolve user config dir: %v", err)
-		return
-	}
-	dataDir = filepath.Join(dataDir, "conclave")
-
-	instance, err := db.Start(dataDir)
-	if err != nil {
-		log.Printf("startup: start embedded postgres: %v", err)
+	connString := os.Getenv(databaseURLEnvVar)
+	if connString == "" {
+		log.Printf("startup: %s not set; see docs/decisions/0015-native-postgres-required-dependency.md", databaseURLEnvVar)
 		return
 	}
 
-	if execPath, err := os.Executable(); err == nil {
-		pgvectorDir := filepath.Join(filepath.Dir(execPath), "resources", "pgvector")
-		if _, statErr := os.Stat(pgvectorDir); statErr == nil {
-			if err := db.InstallExtension(instance.BinariesPath(), pgvectorDir); err != nil {
-				log.Printf("startup: install pgvector extension: %v", err)
-			}
-		}
+	pool, err := db.Connect(ctx, connString)
+	if err != nil {
+		log.Printf("startup: connect to postgres: %v", err)
+		return
 	}
 
-	pool, err := instance.Pool(ctx)
-	if err != nil {
-		log.Printf("startup: open connection pool: %v", err)
-		if stopErr := instance.Stop(); stopErr != nil {
-			log.Printf("startup: stop embedded postgres after pool failure: %v", stopErr)
-		}
+	if err := db.EnsureVectorExtension(ctx, pool); err != nil {
+		log.Printf("startup: %v", err)
+		pool.Close()
 		return
 	}
 
 	if err := db.Migrate(ctx, pool); err != nil {
 		log.Printf("startup: migrate: %v", err)
 		pool.Close()
-		if stopErr := instance.Stop(); stopErr != nil {
-			log.Printf("startup: stop embedded postgres after migration failure: %v", stopErr)
-		}
 		return
 	}
 
 	a.mu.Lock()
 	if a.shuttingDown {
-		// Shutdown already ran while we were provisioning; don't publish
-		// an instance nobody will stop.
+		// Shutdown already ran while we were connecting; don't publish a
+		// pool nobody will close.
 		a.mu.Unlock()
 		pool.Close()
-		if stopErr := instance.Stop(); stopErr != nil {
-			log.Printf("startup: stop embedded postgres after late shutdown: %v", stopErr)
-		}
 		return
 	}
-	a.db = instance
 	a.pool = pool
 	a.mu.Unlock()
 }
 
 // Shutdown is called when the app is closing. It releases the connection
-// pool and stops Conclave's own embedded Postgres instance so a later
-// launch can bind the same port again. If Startup is still provisioning,
-// Shutdown marks that it ran so Startup stops what it was starting instead
-// of publishing a now-orphaned instance.
+// pool; Conclave no longer owns a Postgres process to stop (decision 0015).
+// If Startup is still connecting, Shutdown marks that it ran so Startup
+// closes the pool it was about to publish instead of leaking it.
 func (a *App) Shutdown(ctx context.Context) {
 	a.mu.Lock()
 	a.shuttingDown = true
 	pool := a.pool
-	instance := a.db
 	a.mu.Unlock()
 
 	if pool != nil {
 		pool.Close()
-	}
-	if instance != nil {
-		if err := instance.Stop(); err != nil {
-			log.Printf("shutdown: stop embedded postgres: %v", err)
-		}
 	}
 }
 

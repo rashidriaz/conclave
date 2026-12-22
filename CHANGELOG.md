@@ -11,6 +11,10 @@ rewrites the other's entries.
 
 ## Backend
 
+- CV-44 — backend PR/ticket consolidation (see [decision 0017](docs/decisions/0017-backend-pr-ticket-consolidation.md)):
+  closed PRs #22-#31 (pre-CV-18 issue-numbered), recreated as #82/#83/#85-#92 carrying CV-1
+  through CV-9 and CV-11. Same content, branches kept. Directed by the user overnight, confirmed
+  directly in chat.
 - CV-42 — observability infra (see [decision 0016](docs/decisions/0016-observability-infra.md)):
   `internal/observability` hand-rolls a `/metrics` Prometheus-text endpoint (process gauges,
   request count/duration registry); `internal/middleware.Metrics` feeds it. New

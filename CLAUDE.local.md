@@ -790,6 +790,16 @@ that only make sense in a TS/React codebase.
    down-then-up cycle from a fresh database, not just an already-migrated
    one.
 
+7. **Branch names, commits and PR titles follow
+   `docs/branch-and-commit-conventions.md`** (adapted from
+   `test-ops.rashidriaz`'s own husky/commitlint rules, Issue #20):
+   `<type>/<issue>-<slug>` for branches,
+   `<type>(<scope>)[!]: #<issue> <subject>` for commits and PR titles.
+   Enforced locally by `.githooks/` (run `./scripts/setup-hooks.sh` once
+   per clone) — never bypass a real failure with `--no-verify`; fix it or
+   fix the hook. `main` and `develop` never take a direct push, enforced
+   by `.githooks/pre-push` as well as by convention — always a PR.
+
 ---
 
 ## Review discipline — reviewing a diff, not writing one

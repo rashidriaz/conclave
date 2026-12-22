@@ -1,0 +1,82 @@
+#!/bin/sh
+# commit-msg: enforce Conventional Commits with a #<issue> tag. See
+# docs/branch-and-commit-conventions.md. release/* and hotfix/* branches are
+# exempt from the scope and #<issue> rules.
+set -e
+ROOT="$(git rev-parse --show-toplevel)"
+MSG_FILE="$1"
+
+# shellcheck disable=SC1091
+. "$ROOT/.githooks/lib/rules.sh"
+
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+on_exempt_branch() {
+  printf '%s' "$BRANCH" | grep -qE '^(release|hotfix)/'
+}
+
+HEADER=$(head -n1 "$MSG_FILE")
+FULL_MSG=$(grep -v '^#' "$MSG_FILE" || true)
+
+if printf '%s' "$HEADER" | grep -qE "^(feat|fix)(\([^)]*\))?!?: " && ! printf '%s' "$HEADER" | grep -qE '#[0-9]+'; then
+  ISSUE=$(printf '%s' "$BRANCH" | grep -oE '^[a-z]+/[0-9]+' | grep -oE '[0-9]+$' || true)
+  if [ -n "$ISSUE" ]; then
+    NEW_HEADER=$(printf '%s' "$HEADER" | sed -E "s/^([a-z]+(\([^)]*\))?!?: )/\\1#$ISSUE /")
+    { printf '%s\n' "$NEW_HEADER"; tail -n +2 "$MSG_FILE"; } > "$MSG_FILE.tmp" && mv "$MSG_FILE.tmp" "$MSG_FILE"
+    HEADER="$NEW_HEADER"
+  fi
+fi
+
+fail() {
+  echo "" >&2
+  echo "commit-msg: $1" >&2
+  cat >&2 <<EOF
+
+Commit message must follow Conventional Commits:  <type>[(<scope>)][!]: <subject>
+
+  feat(git): #6 add worktree sync                 -> minor version bump
+  fix(api): #4 close the SSE stream on shutdown    -> patch version bump
+  chore(ci): tidy imports                          -> no bump
+
+Types: $(printf '%s' "$ALLOWED_TYPES_RE" | tr '|' ' ')
+
+feat/fix subjects must carry a #<issue> tag - inserted automatically from a
+<type>/<issue>-<slug> branch name; add it by hand on any other branch.
+Scope, if given, must be one of: $(printf '%s' "$KNOWN_SCOPES_RE" | sed -E 's/\^\(|\)\$//g; s/\|/ /g')
+
+On a release/* or hotfix/* branch, the scope and #<issue> rules don't apply.
+EOF
+  exit 1
+}
+
+if ! printf '%s' "$HEADER" | grep -qE "^(${ALLOWED_TYPES_RE})(\([^)]*\))?!?: .+"; then
+  fail "header does not match <type>[(<scope>)][!]: <subject>"
+fi
+
+SCOPE=$(printf '%s' "$HEADER" | grep -oE '^[a-z]+\(([^)]*)\)' | sed -E 's/^[a-z]+\(([^)]*)\)/\1/' || true)
+if [ -n "$SCOPE" ] && ! on_exempt_branch; then
+  for s in $(printf '%s' "$SCOPE" | tr ',/' '  '); do
+    if ! printf '%s' "$s" | grep -qE "$KNOWN_SCOPES_RE"; then
+      fail "unrecognised scope '$s'"
+    fi
+  done
+fi
+
+TYPE=$(printf '%s' "$HEADER" | grep -oE '^[a-z]+')
+if { [ "$TYPE" = "feat" ] || [ "$TYPE" = "fix" ]; } && ! on_exempt_branch; then
+  if ! printf '%s' "$HEADER" | grep -qE '#[0-9]+'; then
+    fail "a feat/fix subject must carry a #<issue> tag"
+  fi
+fi
+
+if printf '%s' "$HEADER" | grep -qE '^[a-z]+(\([^)]*\))?!:'; then
+  EXPLAINED=$(printf '%s' "$FULL_MSG" | tail -n +2 | tr -d '[:space:]')
+  if [ -z "$EXPLAINED" ]; then
+    fail "a \`!\` (breaking) commit must explain the break in a body or BREAKING CHANGE: footer"
+  fi
+fi
+
+if [ "$TYPE" = "revert" ]; then
+  if ! printf '%s' "$FULL_MSG" | grep -qE '\b[0-9a-f]{7,40}\b'; then
+    fail "a revert: commit must name the sha it reverts"
+  fi
+fi

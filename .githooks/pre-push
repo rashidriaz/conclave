@@ -1,0 +1,52 @@
+#!/bin/sh
+# Pre-push: block direct push to main/develop, branch name check, go test,
+# frontend tests (optional). See docs/branch-and-commit-conventions.md.
+# Do not use --no-verify.
+set -e
+ROOT="$(git rev-parse --show-toplevel)"
+
+# shellcheck disable=SC1091
+. "$ROOT/.githooks/lib/rules.sh"
+
+ZERO=0000000000000000000000000000000000000000
+PUSH_REFS=$(cat)
+
+BLOCKED=$(printf '%s\n' "$PUSH_REFS" | awk -v z="$ZERO" '
+  $2 != z && ($3 == "refs/heads/main" || $3 == "refs/heads/develop") { print $3 }
+')
+if [ -n "$BLOCKED" ]; then
+  echo "" >&2
+  echo "pre-push: direct push to $(printf '%s' "$BLOCKED" | sed 's#refs/heads/##') is not allowed." >&2
+  echo "Open a pull request instead - see CLAUDE.local.md." >&2
+  exit 1
+fi
+
+FAILED=0
+printf '%s\n' "$PUSH_REFS" | while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "$local_ref" ] || continue
+  [ "$local_sha" = "$ZERO" ] && continue
+  case "$remote_ref" in refs/tags/*) continue ;; esac
+  branch=$(printf '%s' "$remote_ref" | sed 's#^refs/heads/##')
+  checkBranchName "$branch" || exit 1
+done || FAILED=1
+[ "$FAILED" -eq 0 ] || exit 1
+
+if command -v go >/dev/null 2>&1; then
+  (cd "$ROOT" && go test ./...) || {
+    echo "pre-push: go test failed - fix the errors above" >&2
+    exit 1
+  }
+else
+  echo "pre-push: go not found on PATH - skipping go test" >&2
+fi
+
+if [ -f "$ROOT/frontend/package.json" ]; then
+  if [ -x "$ROOT/frontend/node_modules/.bin/vitest" ]; then
+    (cd "$ROOT/frontend" && node_modules/.bin/vitest run) || {
+      echo "pre-push: frontend tests failed - fix the errors above" >&2
+      exit 1
+    }
+  else
+    echo "pre-push: frontend/node_modules/.bin/vitest missing - skipping frontend tests" >&2
+  fi
+fi

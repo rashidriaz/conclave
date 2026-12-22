@@ -1,0 +1,5 @@
+# Shell scripts must check out with LF - a CRLF shebang line ("#!/bin/sh\r")
+# fails to exec on Linux/macOS, and these run as git hooks and setup
+# scripts, not just via an interpreter that tolerates either.
+.githooks/** text eol=lf
+scripts/*.sh text eol=lf

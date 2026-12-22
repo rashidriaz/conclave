@@ -1,0 +1,118 @@
+#!/bin/sh
+# Conclave pre-commit. Legs run cheapest-and-most-important first, adapted
+# from test-ops.rashidriaz's own .husky/pre-commit for this repo's current
+# Go-only state (see Issue #20 and docs/branch-and-commit-conventions.md):
+#
+#   0. Branch naming    <type>/<issue>-<slug>, unless protected (main/develop/release/hotfix)
+#   1. Secret scan      staged additions, pure shell, needs no toolchain
+#   2. Go format        gofmt -w on staged .go files, re-staged
+#   3. go vet           gated on staged .go files
+#   4. go build         gated on staged .go files
+#   5. golangci-lint    only if the binary is on PATH - skipped honestly otherwise
+#   6. Frontend lint    ESLint --fix + Prettier on staged ts/tsx/json/css,
+#                       only once frontend/package.json exists (no-op today)
+#   7. Frontend types   tsc --noEmit scoped to staged files, only once
+#                       frontend/tsconfig.json exists (no-op today)
+#
+# Every leg needing a toolchain skips itself honestly when that toolchain or
+# its matching files are absent, so the hook never blocks a commit for the
+# wrong reason. Do not use --no-verify to route around a real failure.
+set -e
+ROOT="$(git rev-parse --show-toplevel)"
+
+# shellcheck disable=SC1091
+. "$ROOT/.githooks/lib/rules.sh"
+# shellcheck disable=SC1091
+. "$ROOT/.githooks/lib/secret-patterns.sh"
+
+# --- 0. Branch naming ---------------------------------------------------------
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+checkBranchName "$BRANCH" || exit 1
+
+# --- 1. Secret scan --------------------------------------------------------
+SCAN=$(git diff --cached --name-only --diff-filter=ACM | grep -vE '\.(md|mdx)$' | grep -vE '^\.githooks/' || true)
+if [ -n "$SCAN" ]; then
+  MATCHES=$(printf '%s\n' "$SCAN" | while IFS= read -r f; do
+    [ -n "$f" ] && git diff --cached -- "$f"
+  done | grep '^+' | grep -vE '^\+\+\+' | grep -E -e "$SECRET_PATTERNS" || true)
+  if [ -n "$MATCHES" ]; then
+    echo "" >&2
+    echo "pre-commit: potential secret detected in staged changes:" >&2
+    echo "$MATCHES" >&2
+    echo "" >&2
+    echo "Remove it before committing. If this is a false positive, adjust" >&2
+    echo "SECRET_PATTERNS in .githooks/lib/secret-patterns.sh rather than using --no-verify." >&2
+    exit 1
+  fi
+fi
+
+STAGED_GO=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.go$' || true)
+
+# --- 2. Go format ------------------------------------------------------------
+if [ -n "$STAGED_GO" ] && command -v gofmt >/dev/null 2>&1; then
+  printf '%s\n' "$STAGED_GO" | xargs gofmt -w
+  printf '%s\n' "$STAGED_GO" | xargs git add
+elif [ -n "$STAGED_GO" ]; then
+  echo "pre-commit: gofmt not found on PATH - skipping Go formatting" >&2
+fi
+
+# --- 3/4. go vet, go build ---------------------------------------------------
+if [ -n "$STAGED_GO" ]; then
+  if command -v go >/dev/null 2>&1; then
+    (cd "$ROOT" && go vet ./...) || {
+      echo "pre-commit: go vet failed - fix the errors above" >&2
+      exit 1
+    }
+    (cd "$ROOT" && go build ./...) || {
+      echo "pre-commit: go build failed - fix the errors above" >&2
+      exit 1
+    }
+  else
+    echo "pre-commit: go not found on PATH - skipping vet/build" >&2
+  fi
+fi
+
+# --- 5. golangci-lint ---------------------------------------------------------
+if [ -n "$STAGED_GO" ]; then
+  if command -v golangci-lint >/dev/null 2>&1; then
+    (cd "$ROOT" && golangci-lint run ./...) || {
+      echo "pre-commit: golangci-lint found issues - fix them above" >&2
+      exit 1
+    }
+  else
+    echo "pre-commit: golangci-lint not installed - skipping (optional)" >&2
+  fi
+fi
+
+# --- 6/7. Frontend lint/format/types -----------------------------------------
+# Gated on frontend/ existing at all - Phase 4 (Issue #5) hasn't landed yet,
+# so these legs are a no-op until it does, same skip-honest philosophy as
+# every other leg here.
+STAGED_FRONT=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^frontend/' || true)
+if [ -n "$STAGED_FRONT" ] && [ -f "$ROOT/frontend/package.json" ]; then
+  if [ -x "$ROOT/frontend/node_modules/.bin/eslint" ]; then
+    STAGED_TS=$(printf '%s\n' "$STAGED_FRONT" | grep -E '\.(ts|tsx)$' || true)
+    if [ -n "$STAGED_TS" ]; then
+      (cd "$ROOT/frontend" && printf '%s\n' "$STAGED_TS" | sed 's#^frontend/##' | xargs node_modules/.bin/eslint --fix) || {
+        echo "pre-commit: ESLint found issues in staged frontend files - fix them above" >&2
+        exit 1
+      }
+      printf '%s\n' "$STAGED_TS" | xargs git add
+    fi
+  else
+    echo "pre-commit: frontend/node_modules/.bin/eslint missing - skipping frontend lint (run 'npm install' in frontend/)" >&2
+  fi
+  if [ -x "$ROOT/frontend/node_modules/.bin/prettier" ]; then
+    STAGED_FMT=$(printf '%s\n' "$STAGED_FRONT" | grep -E '\.(json|css|md)$' || true)
+    if [ -n "$STAGED_FMT" ]; then
+      (cd "$ROOT/frontend" && printf '%s\n' "$STAGED_FMT" | sed 's#^frontend/##' | xargs node_modules/.bin/prettier --write)
+      printf '%s\n' "$STAGED_FMT" | xargs git add
+    fi
+  fi
+  if [ -f "$ROOT/frontend/tsconfig.json" ] && [ -x "$ROOT/frontend/node_modules/.bin/tsc" ]; then
+    (cd "$ROOT/frontend" && node_modules/.bin/tsc --noEmit) || {
+      echo "pre-commit: tsc found type errors - fix them above" >&2
+      exit 1
+    }
+  fi
+fi

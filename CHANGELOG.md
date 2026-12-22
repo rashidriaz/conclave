@@ -42,6 +42,11 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-35, PR #100 — PR Reviews (state filters, reviewer avatars) + PR Detail
+  (Diff/Review thread/Checks tabs, approve/request-changes verdict), composed
+  from Badge/Avatar/Tabs. 13 tests total, 2 Storybook stories, screenshots.
+  **This completes all screen-porting (CV-27 through CV-35)** — all 9 screens
+  from `design/project/` are now ported.
 - CV-34, PR #99 — Settings screen: Claude account pooling, autonomy defaults,
   4 generic sections (Agents/Local RAG/Rollout/Notifications) via a typed
   SettingField union, composed from Badge/Input/Select. 7 tests, 1 Storybook

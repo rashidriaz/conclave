@@ -27,11 +27,13 @@ outright:
   present; 13 commits, 3 stars, no visible ongoing maintenance signal. Not
   safe to depend on for a shipped installer's first-run download.
 - **`boomship/postgres-vector-embedded`** (MIT-licensed project, Postgres
-  18.6 + pgvector 0.8.6 "lite" variant covers all 3 OSes including Windows):
-  the **"full" variant has no Windows build at all** ("coming in v1.0"), so
-  only the Windows "lite" variant (missing SSL/ICU/LZ4/ZSTD/XML/LLVM/UUID) is
-  available — an asymmetric feature set across target OSes. Single
-  maintainer, 2 stars, explicitly "not accepting PRs or feature requests."
+  18.6 + pgvector 0.8.6): the "lite" variant covers all 3 OSes including
+  Windows and could be used uniformly to avoid Windows's missing "full"
+  build, but "lite" drops SSL/ICU/LZ4/ZSTD/XML/LLVM/UUID everywhere — a real
+  capability loss (no SSL for Postgres connections, no ICU collation), not
+  just a Windows asymmetry, so using it on all three OSes isn't a clean
+  escape from the gap either. Single maintainer, 2 stars, explicitly "not
+  accepting PRs or feature requests."
 
 Neither distribution is a vendor-backed, actively-maintained artifact a
 shipped product should take a hard first-run dependency on. This is reported
@@ -47,8 +49,8 @@ verify before committing in code and to only fall back to options 2-4 of
 - Fall back to 0008's option 2 (self-install `pgvector`'s own build output
   onto stock zonky/fergusstrange binaries): pgvector itself publishes no
   prebuilt binaries either (source-only, built via `make`/`nmake`), so this
-  path still needs *someone's* prebuilt `.so`/`.dll` per Postgres minor
-  version per OS — the same provenance problem, one layer down.
+  path still needs *someone's* prebuilt `.so`/`.dll` per compatible Postgres
+  major version per OS — the same provenance problem, one layer down.
 - Fall back to 0008's option 3 (build from source on first run): the only
   path with no missing-bundle risk, at the cost of requiring a C toolchain
   (MSVC on Windows) on the end user's machine — conflicts with the
@@ -62,6 +64,7 @@ verify before committing in code and to only fall back to options 2-4 of
   `postgres-vector-embedded`), (b) commit to building `pgvector` from source
   on first run and accept the C-toolchain requirement, or (c) revisit 0005
   and drop server-side `pgvector`.
-- Whichever is chosen, re-verify it concretely (actual binary download +
-  `CREATE EXTENSION vector` smoke test) on all three target OSes before
-  marking Phase 1's gate satisfied.
+- Whichever of (a)/(b) is chosen, re-verify it concretely (actual binary
+  download + `CREATE EXTENSION vector` smoke test) on all three target OSes
+  before marking Phase 1's gate satisfied. Option (c) has no extension to
+  verify; it would instead need its application-side similarity code tested.

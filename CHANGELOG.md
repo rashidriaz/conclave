@@ -42,6 +42,11 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-26, PR #64 — SidebarNav component: labeled nav + items with default/hover/active
+  states, `aria-current="page"`, optional count badge; 6 tests, 2 Storybook stories,
+  light/dark screenshots. **CV-26 (Data-display components) is now complete** — all 10
+  sub-components (Avatar, Progress/Spinner, Card, Tabs, Empty state, Filter pills,
+  Pagination, Agent chip, Table row, Sidebar nav states) have landed.
 - CV-26, PR #63 — Table/TableRow components: themed wrappers around native table
   elements; `TableRow` becomes interactive (clickable, keyboard-activatable) when
   given `onClick`; 6 tests, 2 Storybook stories, light/dark screenshots.

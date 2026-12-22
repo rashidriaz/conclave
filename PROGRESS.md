@@ -69,9 +69,13 @@ per component, theme, screenshots in PR body, no big PR).
 | Step | What | PR | Status |
 |------|------|----|--------|
 | F1 | Scaffold `frontend/`: Vite+React+TS, ESLint (strict), Prettier | PR #33 | open — adds tooling on top of Phase 0's existing Wails-generated `frontend/` app, does not replace it |
-| F2 | Vitest + React Testing Library, wired to CI | PR #33 | open (same PR as F1). Storybook not started. |
-| F3 | Centralized theme tokens, light/dark/system modes | — | not started |
-| F4 | Component: Button | — | not started |
+| F2 | Vitest + React Testing Library + Storybook (a11y + docs addons) | PR #33, #34 | open |
+| F3 | Centralized theme tokens, light/dark/system modes | PR #35 | open |
+| F4 | Component: Button (tests + stories + screenshot) | PR #36 | open |
+
+Stack order: #33 (scaffold) -> #34 (Storybook) -> #35 (theme) -> #36
+(Button), each based on the previous. Next component not yet chosen -
+see CONTEXT.md "Component list" for the candidate set.
 | F5+ | Remaining primitives (one PR each — see CONTEXT.md "Component list") | — | not started |
 | L1+ | Layout components (AppShell, PageHeader, Grid/Stack) | — | not started |
 | P1+ | Pages — not started until all of F/L land | — | not started |

@@ -11,6 +11,8 @@ rewrites the other's entries.
 
 ## Backend
 
+- CV-46 — repo-review RAG skill: plan only (see [decision 0018](docs/decisions/0018-repo-review-rag-skill-plan.md)),
+  flagged **proposed — pending user review**. No code, hook, or schema change yet.
 - CV-45 — backend documentation restructure: `docs/backend/` (one subfolder per `internal/`
   module, `pkg/` for shared packages) and `docs/observability/` (one file per dashboard,
   separate Prometheus/Loki files). Merged with, rather than overwrote, the pre-existing Phase 0

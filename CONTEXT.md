@@ -247,3 +247,17 @@ not actually unforgeable (Go has no caller-identity enforcement); the
 real backstop is that sub-agent dispatch code is never handed a
 `*writeback.Client` reference, which can't be verified yet since that
 dispatch code doesn't exist on this branch (see "Stack ancestry" above).
+
+## Phase 8 (CV-14): installer & CLI provisioning (2026-12-22)
+
+Landed as PR #40 on `feat/CV-14-cli-provisioning` (branched from CV-13's
+tip). New `internal/provision` package: `DetectCLI` (PATH + a working
+`--version`), `InstallCLI` (npm, decision 0014 pins the package name per
+CLI), `Provision` (orchestrates both per a `Selection`), `CheckWSLDistro`
+(Windows-only, checks but never installs decision 0014's pinned distro
+placeholder). Codex's review loop hit its spend cap entirely this round
+- self-reviewed and fixed a UTF-16-BOM bug in the WSL distro-list
+parsing before opening the PR. The Settings "Manage agent CLIs" UI the
+issue also calls for is unbuilt (needs a `Settings.dc.html` mockup that
+doesn't exist - see "Design export gap") and frontend anyway, not this
+session's to do.

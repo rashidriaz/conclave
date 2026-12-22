@@ -1,22 +1,7 @@
 #!/bin/sh
-# Conclave pre-commit. Legs run cheapest-and-most-important first, adapted
-# from test-ops.rashidriaz's own .husky/pre-commit for this repo's current
-# Go-only state (see Issue #20 and docs/branch-and-commit-conventions.md):
-#
-#   0. Branch naming    <type>/<issue>-<slug>, unless protected (main/develop/release/hotfix)
-#   1. Secret scan      staged additions, pure shell, needs no toolchain
-#   2. Go format        gofmt -w on staged .go files, re-staged
-#   3. go vet           gated on staged .go files
-#   4. go build         gated on staged .go files
-#   5. golangci-lint    only if the binary is on PATH - skipped honestly otherwise
-#   6. Frontend lint    ESLint --fix + Prettier on staged ts/tsx/json/css,
-#                       only once frontend/package.json exists (no-op today)
-#   7. Frontend types   tsc --noEmit scoped to staged files, only once
-#                       frontend/tsconfig.json exists (no-op today)
-#
-# Every leg needing a toolchain skips itself honestly when that toolchain or
-# its matching files are absent, so the hook never blocks a commit for the
-# wrong reason. Do not use --no-verify to route around a real failure.
+# Pre-commit: branch name, secret scan, gofmt, go vet/build, golangci-lint
+# (optional), frontend lint/format/tsc (optional). See
+# docs/branch-and-commit-conventions.md. Do not use --no-verify.
 set -e
 ROOT="$(git rev-parse --show-toplevel)"
 
@@ -25,11 +10,9 @@ ROOT="$(git rev-parse --show-toplevel)"
 # shellcheck disable=SC1091
 . "$ROOT/.githooks/lib/secret-patterns.sh"
 
-# --- 0. Branch naming ---------------------------------------------------------
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 checkBranchName "$BRANCH" || exit 1
 
-# --- 1. Secret scan --------------------------------------------------------
 SCAN=$(git diff --cached --name-only --diff-filter=ACM | grep -vE '\.(md|mdx)$' | grep -vE '^\.githooks/' || true)
 if [ -n "$SCAN" ]; then
   MATCHES=$(printf '%s\n' "$SCAN" | while IFS= read -r f; do
@@ -48,7 +31,6 @@ fi
 
 STAGED_GO=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.go$' || true)
 
-# --- 2. Go format ------------------------------------------------------------
 if [ -n "$STAGED_GO" ] && command -v gofmt >/dev/null 2>&1; then
   printf '%s\n' "$STAGED_GO" | xargs gofmt -w
   printf '%s\n' "$STAGED_GO" | xargs git add
@@ -56,7 +38,6 @@ elif [ -n "$STAGED_GO" ]; then
   echo "pre-commit: gofmt not found on PATH - skipping Go formatting" >&2
 fi
 
-# --- 3/4. go vet, go build ---------------------------------------------------
 if [ -n "$STAGED_GO" ]; then
   if command -v go >/dev/null 2>&1; then
     (cd "$ROOT" && go vet ./...) || {
@@ -72,7 +53,6 @@ if [ -n "$STAGED_GO" ]; then
   fi
 fi
 
-# --- 5. golangci-lint ---------------------------------------------------------
 if [ -n "$STAGED_GO" ]; then
   if command -v golangci-lint >/dev/null 2>&1; then
     (cd "$ROOT" && golangci-lint run ./...) || {
@@ -84,10 +64,6 @@ if [ -n "$STAGED_GO" ]; then
   fi
 fi
 
-# --- 6/7. Frontend lint/format/types -----------------------------------------
-# Gated on frontend/ existing at all - Phase 4 (Issue #5) hasn't landed yet,
-# so these legs are a no-op until it does, same skip-honest philosophy as
-# every other leg here.
 STAGED_FRONT=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^frontend/' || true)
 if [ -n "$STAGED_FRONT" ] && [ -f "$ROOT/frontend/package.json" ]; then
   if [ -x "$ROOT/frontend/node_modules/.bin/eslint" ]; then

@@ -1,19 +1,7 @@
 #!/bin/sh
-# Conclave commit-msg: enforce Conventional Commits, adapted from
-# test-ops.rashidriaz's commitlint.config.js (see Issue #20 and
-# docs/branch-and-commit-conventions.md). Pure shell, no Node/commitlint
-# dependency - this repo has no package.json yet.
-#
-# Header grammar: <type>(<scope>)?!?: <subject>
-#   - type must be one of ALLOWED_TYPES_RE (.githooks/lib/rules.sh)
-#   - scope, if present, must be one of KNOWN_SCOPES_RE
-#   - a feat/fix subject must open with a #<issue> tag; on a <type>/<issue>-<slug>
-#     branch it is inserted here automatically if missing
-#   - a `!` header must be explained by a body or footer
-#   - a revert: commit must name the sha it reverts
-# release/* and hotfix/* branches are exempt from the scope and #<issue> rules,
-# same as test-ops: those branches ship a snapshot of commits already scoped
-# and ticketed on the branch they came from.
+# commit-msg: enforce Conventional Commits with a #<issue> tag. See
+# docs/branch-and-commit-conventions.md. release/* and hotfix/* branches are
+# exempt from the scope and #<issue> rules.
 set -e
 ROOT="$(git rev-parse --show-toplevel)"
 MSG_FILE="$1"
@@ -29,7 +17,6 @@ on_exempt_branch() {
 HEADER=$(head -n1 "$MSG_FILE")
 FULL_MSG=$(grep -v '^#' "$MSG_FILE" || true)
 
-# --- Insert #<issue> into an untagged feat/fix subject, from the branch name.
 if printf '%s' "$HEADER" | grep -qE "^(feat|fix)(\([^)]*\))?!?: " && ! printf '%s' "$HEADER" | grep -qE '#[0-9]+'; then
   ISSUE=$(printf '%s' "$BRANCH" | grep -oE '^[a-z]+/[0-9]+' | grep -oE '[0-9]+$' || true)
   if [ -n "$ISSUE" ]; then

@@ -224,3 +224,26 @@ job actually runs the pgvector-backed tests (Phase 1's included) against
 the artifact `pgvector-build.yml` produces - they've only ever run
 locally. Worth its own ticket if the user wants it addressed; didn't
 create one unprompted since it spans every phase, not just CV-12.
+
+## Phase 7 (CV-13): HITL, cross-agent review council, write-back rule (2026-12-22)
+
+Landed as PR #39 on `feat/CV-13-hitl-review-writeback` (branched from
+CV-12's tip). Three new packages: `internal/hitl` (approval-gate decision
+log, HITL default-on, judgment-only logging when off), `internal/review`
+(opposite-provider pairing rule for the review council, provider as a
+column separate from role), `internal/writeback` (the only code path
+allowed to write Jira/Azure DevOps status - gated by a context marker,
+not a role-permission check). Migration `0005_hitl_review.sql` adds
+`approval_requests`/`review_assignments`.
+
+The Codex CLI hit its own spend cap mid-review for this phase and
+returned no findings - re-reviewed the diff by hand against the same
+questions and fixed two real bugs before opening the PR: `JiraTarget` was
+PATCHing a read-only field instead of using Jira's workflow-transition
+API, and `AzureDevOpsTarget` was missing the `application/json-patch+json`
+content type Azure DevOps requires. Also corrected an overclaim in the
+write-back package doc - the orchestrator-authority context marker is
+not actually unforgeable (Go has no caller-identity enforcement); the
+real backstop is that sub-agent dispatch code is never handed a
+`*writeback.Client` reference, which can't be verified yet since that
+dispatch code doesn't exist on this branch (see "Stack ancestry" above).

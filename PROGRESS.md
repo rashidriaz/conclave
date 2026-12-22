@@ -26,7 +26,7 @@ Notion"). Every ticket from CV-18 on is created in Notion, not GitHub.
 | CV-10 | Frontend rebuild (component library first) | #5 / — | In Progress |
 | CV-11 | Git worktree integration | #6 / PR #29 | In Review |
 | CV-12 | Phase 6: context assembly + RAG | #7 / PR #37 | In Review |
-| CV-13 | Phase 7 | #8 / — | Backlog |
+| CV-13 | Phase 7: HITL, review council, write-back rule | #8 / PR #39 | In Review |
 | CV-14 | Phase 8 | #9 / — | Backlog |
 | CV-15 | Phase 9 | #10 / — | Backlog |
 | CV-16 | Phase 10 | #11 / — | Backlog |
@@ -58,6 +58,7 @@ its PR is stacked after #27/#28 in this table.
 | #28 | `feat/4-http-sse-api` | open |
 | #29 | `feat/6-git-worktree` | open |
 | CV-12 | `feat/CV-12-context-assembly-rag` | open (PR #37, branched from #29's tip) |
+| CV-13 | `feat/CV-13-hitl-review-writeback` | open (PR #39, branched from CV-12's tip) |
 | #30 | `docs/1-branch-protection-rulesets` | open (not applied — GitHub Pro/public still blocked, CV-1) |
 | #31 | `docs/1-progress-and-context-files` | open |
 | CV-18 | `chore/CV-18-notion-ticket-tracking` | open |

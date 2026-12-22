@@ -109,7 +109,8 @@ branches reused. Table collapsed to match.
 | F7 | Screen: Document Graph (CV-29) | PR #79 | open |
 | F8 | Screen: Orchestration (CV-30) | PR #84 | open |
 | F9 | Screens: Run Detail + Sub-task Detail (CV-31) | PR #94 | open |
-| F10+ | Remaining screen-porting tickets (CV-32 through CV-35) | — | not started |
+| F10 | Screen: Roles (CV-32) | PR #97 | open |
+| F11+ | Remaining screen-porting tickets (CV-33 through CV-35) | — | not started |
 
 Stack order: #73 (CV-10) -> #74 (CV-24) -> #75 (CV-25) -> #76 (CV-26) -> #77
 (CV-27) -> #78 (CV-28) -> #79 (CV-29), each based on the previous. Going

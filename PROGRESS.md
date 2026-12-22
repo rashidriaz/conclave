@@ -117,7 +117,8 @@ per component, theme, screenshots in PR body, no big PR).
 | F20 | Component: EmptyState (CV-26) | PR #59 | open |
 | F21 | Component: FilterPills (CV-26) | PR #60 | open |
 | F22 | Component: Pagination (CV-26) | PR #61 | open |
-| F23+ | Remaining CV-26 (Table row, Agent chip, Sidebar nav states) | — | not started |
+| F23 | Component: AgentChip (CV-26) | PR #62 | open |
+| F24+ | Remaining CV-26 (Table row, Sidebar nav states) | — | not started |
 
 Stack order: #33 (scaffold) -> #34 (Storybook) -> #35 (theme) -> #36
 (Button) -> #38 (Input), each based on the previous. Per-PR granularity:

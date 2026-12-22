@@ -42,6 +42,8 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-26, PR #60 — FilterPills component: multi-select toggle pill group, `role="group"` +
+  `aria-pressed` per pill; 7 tests, 2 Storybook stories, light/dark screenshots.
 - CV-26, PR #59 — EmptyState component: title/description/icon/action slots, default placeholder
   icon, `role="status"`; 7 tests, 3 Storybook stories, light/dark screenshots.
 - CV-26, PR #58 — Tabs component: full ARIA tabs pattern, ArrowLeft/ArrowRight keyboard nav with

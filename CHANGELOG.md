@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-26, PR #63 — Table/TableRow components: themed wrappers around native table
+  elements; `TableRow` becomes interactive (clickable, keyboard-activatable) when
+  given `onClick`; 6 tests, 2 Storybook stories, light/dark screenshots.
 - CV-26, PR #62 — AgentChip component: composes `Avatar` with the agent's name and a
   color-coded status label (idle/working/blocked/done); 7 tests, 5 Storybook stories,
   light/dark screenshots.

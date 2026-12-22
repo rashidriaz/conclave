@@ -42,6 +42,9 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-26, PR #58 — Tabs component: full ARIA tabs pattern, ArrowLeft/ArrowRight keyboard nav with
+  wraparound, controlled or uncontrolled; 8 tests, 2 Storybook stories (including the Document
+  Graph screen's Plan/Agents/Chat/Documents/Activity tab set), light/dark screenshots.
 - CV-26, PR #57 — Card component: optional header/footer slots, interactive mode (hover/focus,
   keyboard-activatable) only when `onClick` is given - the "ticket-row" variant; 6 tests, 3
   Storybook stories, light/dark screenshots.

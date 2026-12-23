@@ -123,10 +123,11 @@ block the component-library work above.
 Backend session is writing root `README.md` (architecture/build/run
 overview) and `CHANGELOG.md` (one entry per change, tagged `CV-<id>` +
 PR number). Frontend session (this one) contributes a Storybook/
-component-pipeline section to README once it exists, and appends its
-own CHANGELOG.md entry for every PR it lands from here on - same
-ticket+PR format. Neither session owns the whole file; each only adds
-its own section/entries, to avoid clobbering the other's edits.
-Frontend's first CHANGELOG entries (PRs #33-#38, all opened before
-CHANGELOG.md existed) get added retroactively once the file lands on a
-branch this session can build on.
+component-pipeline section to README once README exists, and appends
+its own CHANGELOG.md entry for every PR it lands from here on - same
+ticket+PR format. Neither session owns either file outright; each only
+adds its own section (README) or entries (CHANGELOG.md), to avoid
+clobbering the other's edits. Frontend's first CHANGELOG entries
+(PRs #33-#38, all opened before CHANGELOG.md existed) get added
+retroactively once the file lands on a branch this session can build
+on.

@@ -13,6 +13,10 @@ import (
 	"conclave/internal/db"
 )
 
+// pgvectorMigration is the migration file that creates the pgvector extension - the one
+// migration allowed to be missing its prerequisite (the extension binaries) on a given launch.
+const pgvectorMigration = "0002_pgvector.sql"
+
 // App struct
 type App struct {
 	ctx context.Context
@@ -53,11 +57,14 @@ func (a *App) Startup(ctx context.Context) {
 		return
 	}
 
+	pgvectorAvailable := false
 	if execPath, err := os.Executable(); err == nil {
 		pgvectorDir := filepath.Join(filepath.Dir(execPath), "resources", "pgvector")
 		if _, statErr := os.Stat(pgvectorDir); statErr == nil {
 			if err := db.InstallExtension(instance.BinariesPath(), pgvectorDir); err != nil {
 				log.Printf("startup: install pgvector extension: %v", err)
+			} else {
+				pgvectorAvailable = true
 			}
 		}
 	}
@@ -71,7 +78,17 @@ func (a *App) Startup(ctx context.Context) {
 		return
 	}
 
-	if err := db.Migrate(ctx, pool); err != nil {
+	// pgvector not being installed must degrade only embedding/vector-search features, never
+	// take down core schema/CRUD - skip just that one migration rather than let CREATE EXTENSION
+	// fail and abort the whole migration run (and with it, startup never publishing a.db/a.pool
+	// at all). A later launch with pgvector available applies it normally; Migrate never records
+	// a skipped migration as applied.
+	skip := map[string]bool{}
+	if !pgvectorAvailable {
+		skip[pgvectorMigration] = true
+		log.Printf("startup: pgvector extension not available - skipping %s; embedding/vector-search features stay unavailable until a pgvector-equipped build runs", pgvectorMigration)
+	}
+	if err := db.Migrate(ctx, pool, skip); err != nil {
 		log.Printf("startup: migrate: %v", err)
 		pool.Close()
 		if stopErr := instance.Stop(); stopErr != nil {

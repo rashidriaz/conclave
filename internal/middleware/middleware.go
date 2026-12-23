@@ -9,7 +9,9 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -97,7 +99,9 @@ func Logging(log *clog.Logger, next http.Handler) http.Handler {
 }
 
 // Metrics records every request's method, path, status, and duration
-// into reg (see internal/observability), for Prometheus to scrape.
+// into reg (see internal/observability), for Prometheus to scrape. The
+// path is normalized first (see normalizeMetricsPath) so the metric
+// label never grows one series per distinct resource id requested.
 // Optional: include it in a service's stack alongside Logging - order
 // relative to Logging doesn't matter, since each only reads what next
 // already wrote.
@@ -108,8 +112,39 @@ func Metrics(reg *observability.Registry, next http.Handler) http.Handler {
 
 		next.ServeHTTP(sw, r)
 
-		reg.RecordRequest(r.Method, r.URL.Path, strconv.Itoa(sw.status), time.Since(start).Seconds())
+		reg.RecordRequest(r.Method, normalizeMetricsPath(r.URL.Path), strconv.Itoa(sw.status), time.Since(start).Seconds())
 	})
+}
+
+// idSegment matches a path segment that looks like a UUID - the shape of
+// every id in Conclave's schema ("uuid PRIMARY KEY DEFAULT
+// gen_random_uuid()" throughout internal/db/migrations).
+var idSegment = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+
+// normalizeMetricsPath replaces a path segment that looks like a resource
+// id (a UUID, or a run of digits) with a fixed placeholder, so the metric
+// label built from it stays bounded no matter how many distinct
+// tickets/runs/etc. get requested. Recording the raw path directly would
+// give every id its own Prometheus time series, growing without bound as
+// more of them are created - unlike Logging, which keeps the real path,
+// since a log line is not a persistent, cardinality-bounded series.
+func normalizeMetricsPath(path string) string {
+	segments := strings.Split(path, "/")
+	for i, seg := range segments {
+		if seg != "" && (idSegment.MatchString(seg) || isAllDigits(seg)) {
+			segments[i] = ":id"
+		}
+	}
+	return strings.Join(segments, "/")
+}
+
+func isAllDigits(s string) bool {
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 // Chain wraps next in Recovery, then CorrelationID, then Logging, in the

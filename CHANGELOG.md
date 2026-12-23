@@ -11,6 +11,12 @@ rewrites the other's entries.
 
 ## Backend
 
+- CV-50 — local integration check (see [decision 0019](docs/decisions/0019-local-integration-check-result.md)):
+  merged the frontend tip (PR #100) and backend tip (PR #96) in a scratch worktree, never
+  pushed. Clean merge; Go build/vet/test, frontend build/test, and a real Wails binary
+  build+boot all pass. One real finding, not a code bug: a decision-number collision (CV-49)
+  between backend's 0008/0009 and frontend's new 0008/0009 - flagged for the frontend session
+  to resolve, not fixed here.
 - CV-46 — repo-review RAG skill: plan only (see [decision 0018](docs/decisions/0018-repo-review-rag-skill-plan.md)),
   flagged **proposed — pending user review**. No code, hook, or schema change yet.
 - CV-45 — backend documentation restructure: `docs/backend/` (one subfolder per `internal/`

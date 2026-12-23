@@ -38,6 +38,13 @@ the same way a browser would be in the server-hosted deployment.
   against a local URL instead of calling bound Go functions directly —
   slightly more plumbing than Wails' `Bind` for simple calls.
 - Revisit if: Wails' asset handler gains genuine SSE support on all
-  platforms in a later version — unlikely to matter once the API is
+  platforms in a later version - unlikely to matter once the API is
   already loopback-HTTP-shaped, since that shape is what enables the
   server-hosted reuse regardless.
+- **No auth yet, and that's a one-way decision this doc should say out
+  loud:** nothing in `internal/api` checks who's calling - acceptable only
+  because `New` binds `127.0.0.1` exclusively, so every caller is already a
+  process on the same machine. The moment this binds `0.0.0.0` for the
+  server-hosted deployment this decision anticipates, that stops being
+  true and auth becomes mandatory, not optional - flagging here so it
+  isn't rediscovered as a surprise at that point.

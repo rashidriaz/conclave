@@ -5,13 +5,14 @@ import "sync"
 // Hub fans out a run's events to every client currently streaming it over
 // SSE. Events published before a client subscribes are not replayed.
 type Hub struct {
-	mu   sync.Mutex
-	subs map[string]map[chan []byte]struct{}
+	mu      sync.Mutex
+	subs    map[string]map[chan []byte]struct{}
+	dropped map[string]int64
 }
 
 // NewHub returns an empty Hub.
 func NewHub() *Hub {
-	return &Hub{subs: make(map[string]map[chan []byte]struct{})}
+	return &Hub{subs: make(map[string]map[chan []byte]struct{}), dropped: make(map[string]int64)}
 }
 
 // Subscribe registers a new listener for runID's events. The caller must
@@ -39,9 +40,11 @@ func (h *Hub) Subscribe(runID string) (ch <-chan []byte, unsubscribe func()) {
 }
 
 // Publish sends data to every current subscriber of runID. A subscriber
-// whose buffer is full is skipped rather than blocking the publisher. data
-// is copied before fan-out, so the caller is free to reuse or mutate its
-// backing array once Publish returns.
+// whose buffer is full is skipped rather than blocking the publisher - a
+// slow/stalled SSE client must never stall event production for everyone
+// else - but every skip is counted so the drop is observable instead of
+// silent; read it back with Dropped. data is copied before fan-out, so the
+// caller is free to reuse or mutate its backing array once Publish returns.
 func (h *Hub) Publish(runID string, data []byte) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -53,6 +56,16 @@ func (h *Hub) Publish(runID string, data []byte) {
 		select {
 		case c <- owned:
 		default:
+			h.dropped[runID]++
 		}
 	}
+}
+
+// Dropped returns how many events have been skipped for runID because a
+// subscriber's buffer was full at publish time. Zero for a run that was
+// never published to, or never dropped anything.
+func (h *Hub) Dropped(runID string) int64 {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.dropped[runID]
 }

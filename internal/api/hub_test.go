@@ -46,3 +46,36 @@ func TestHubUnsubscribeStopsFurtherDelivery(t *testing.T) {
 		t.Fatal("expected channel to be closed after unsubscribe")
 	}
 }
+
+// TestHubPublishCountsDropsInsteadOfSilentlyDiscarding confirms a full
+// subscriber buffer still protects the publisher (Publish never blocks) but
+// the skip is no longer invisible - Dropped reflects exactly how many
+// events a stalled client missed.
+func TestHubPublishCountsDropsInsteadOfSilentlyDiscarding(t *testing.T) {
+	h := NewHub()
+	ch, unsubscribe := h.Subscribe("run-a")
+	defer unsubscribe()
+
+	const bufferSize = 16
+	for i := 0; i < bufferSize; i++ {
+		h.Publish("run-a", []byte("filler"))
+	}
+	if got := h.Dropped("run-a"); got != 0 {
+		t.Fatalf("Dropped before overflow = %d, want 0", got)
+	}
+
+	h.Publish("run-a", []byte("overflow-1"))
+	h.Publish("run-a", []byte("overflow-2"))
+
+	if got := h.Dropped("run-a"); got != 2 {
+		t.Fatalf("Dropped after overflow = %d, want 2", got)
+	}
+
+	// The publisher never blocked (the loop above and these two calls all
+	// returned), and the subscriber's buffered events are still intact.
+	for i := 0; i < bufferSize; i++ {
+		if _, ok := <-ch; !ok {
+			t.Fatalf("channel closed early at buffered event %d", i)
+		}
+	}
+}

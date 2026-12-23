@@ -45,7 +45,7 @@ func TestMigrateAndEmbeddingRoundTrip(t *testing.T) {
 	}
 	t.Cleanup(pool.Close)
 
-	if err := Migrate(ctx, pool); err != nil {
+	if err := Migrate(ctx, pool, nil); err != nil {
 		t.Fatalf("migrate: %v", err)
 	}
 
@@ -75,5 +75,59 @@ func TestMigrateAndEmbeddingRoundTrip(t *testing.T) {
 	}
 	if !slices.Equal(got.Slice(), embedding) {
 		t.Fatalf("round-tripped embedding differs: got %v, want %v", got.Slice(), embedding)
+	}
+}
+
+// TestMigrateSkipsPgvectorWithoutBlockingCoreSchema confirms that skipping the
+// pgvector migration (the only lever Startup has when the extension isn't
+// installed) still leaves every core table usable - regression coverage for
+// the bug where a missing pgvector extension took the whole DB layer down,
+// not just embedding features. Needs no pgvector extension at all, so unlike
+// TestMigrateAndEmbeddingRoundTrip it runs everywhere, no env var required.
+func TestMigrateSkipsPgvectorWithoutBlockingCoreSchema(t *testing.T) {
+	ctx := context.Background()
+	dataDir := t.TempDir()
+
+	instance, err := Start(dataDir)
+	if err != nil {
+		t.Fatalf("start embedded postgres: %v", err)
+	}
+	t.Cleanup(func() { instance.Stop() })
+
+	pool, err := instance.Pool(ctx)
+	if err != nil {
+		t.Fatalf("open pool: %v", err)
+	}
+	t.Cleanup(pool.Close)
+
+	// No InstallExtension call at all - the extension genuinely isn't present,
+	// same as a non-pgvector-equipped build/launch.
+	if err := Migrate(ctx, pool, map[string]bool{"0002_pgvector.sql": true}); err != nil {
+		t.Fatalf("migrate with pgvector skipped: %v", err)
+	}
+
+	var projectID string
+	if err := pool.QueryRow(ctx,
+		`INSERT INTO projects (name) VALUES ($1) RETURNING id`, "core-schema-smoke-test",
+	).Scan(&projectID); err != nil {
+		t.Fatalf("core schema (projects) should work with pgvector's migration skipped: %v", err)
+	}
+
+	var requirementID string
+	if err := pool.QueryRow(ctx,
+		`INSERT INTO requirements (project_id, title, body) VALUES ($1, $2, $3) RETURNING id`,
+		projectID, "req", "body",
+	).Scan(&requirementID); err != nil {
+		t.Fatalf("requirements table (without its pgvector-added embedding column) should still work: %v", err)
+	}
+
+	var recorded bool
+	if err := pool.QueryRow(ctx,
+		`SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version = '0002_pgvector.sql')`,
+	).Scan(&recorded); err != nil {
+		t.Fatalf("check schema_migrations: %v", err)
+	}
+	if recorded {
+		t.Fatal("a skipped migration must not be recorded as applied, so a later launch with pgvector available still applies it")
 	}
 }

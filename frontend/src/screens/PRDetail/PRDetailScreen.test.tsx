@@ -29,7 +29,11 @@ const CHECKS: CheckItem[] = [
   { text: "worktree_spawner_test.go — fork creates isolated worktree", passed: true, time: "6m ago" },
 ];
 
-function renderScreen(onBack?: () => void) {
+function renderScreen(
+  onBack?: () => void,
+  onApprove?: () => void,
+  onRequestChanges?: () => void,
+) {
   return render(
     <PRDetailScreen
       repo="conclave"
@@ -45,6 +49,8 @@ function renderScreen(onBack?: () => void) {
       changesRequestedComment={CHANGES_COMMENT}
       checks={CHECKS}
       onBack={onBack}
+      onApprove={onApprove}
+      onRequestChanges={onRequestChanges}
     />,
   );
 }
@@ -95,6 +101,20 @@ describe("PRDetailScreen", () => {
     expect(screen.getByText("changes requested")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Review thread" }));
     expect(screen.getByText("Add a sweeper-side test before this merges.")).toBeInTheDocument();
+  });
+
+  it("calls onApprove when the Approve button is clicked", async () => {
+    const onApprove = vi.fn();
+    renderScreen(undefined, onApprove);
+    await userEvent.click(screen.getByRole("button", { name: "Approve" }));
+    expect(onApprove).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls onRequestChanges when the Request changes button is clicked", async () => {
+    const onRequestChanges = vi.fn();
+    renderScreen(undefined, undefined, onRequestChanges);
+    await userEvent.click(screen.getByRole("button", { name: "Request changes" }));
+    expect(onRequestChanges).toHaveBeenCalledTimes(1);
   });
 
   it("calls onBack when the back link is clicked", async () => {

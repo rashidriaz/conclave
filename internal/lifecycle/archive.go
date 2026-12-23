@@ -188,15 +188,26 @@ func recoverOne(ctx context.Context, pool *pgxpool.Pool, id, path string, blobPa
 
 	switch status {
 	case "archiving":
-		if blobExists && !originalExists {
-			// The compress+delete sequence completed; only the final
-			// status update was missed.
+		if blobExists {
+			// compressDir writes via temp-file+atomic-rename (compress.go), so
+			// blobExists is NEVER a sign of a half-written blob - only that
+			// compression fully completed. The crash happened after that, during
+			// the os.RemoveAll(path) that follows it in archiveOne, which is not
+			// atomic for a directory: it can leave `path` partially deleted while
+			// os.Stat(path) still succeeds (originalExists == true). Once the blob
+			// is complete, the artifact's only valid copy IS the blob - finish the
+			// delete (idempotent / safe to re-run against an already-fully-deleted
+			// or partially-deleted directory) and mark archived. Never roll back to
+			// `live` here: that would present a partially-destroyed directory as the
+			// intact live artifact.
+			if err := os.RemoveAll(path); err != nil {
+				return fmt.Errorf("finish removing original after archiving: %w", err)
+			}
 			_, err := pool.Exec(ctx, `UPDATE artifacts SET status = 'archived', archived_at = now() WHERE id = $1`, id)
 			return err
 		}
-		// Original still there (or nothing finished at all) - roll
-		// back to live. A half-written blob, if any, is harmless
-		// orphaned output; ArchiveDue's next pass overwrites it.
+		// No blob at all - nothing finished; roll back to live. The original is
+		// still there (compress never got far enough to matter).
 		_, err := pool.Exec(ctx, `UPDATE artifacts SET status = 'live' WHERE id = $1`, id)
 		return err
 	case "restoring":

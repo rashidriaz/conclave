@@ -71,10 +71,10 @@ func TestRecordTokenUsageAndSummary(t *testing.T) {
 	projectID := setupProject(t, pool)
 	runID := insertRun(t, pool, projectID, time.Now(), time.Now())
 
-	if _, err := RecordTokenUsage(ctx, pool, runID, "claude", 100, 50, 0.01); err != nil {
+	if _, err := RecordTokenUsage(ctx, pool, runID, "claude", "turn-1", 100, 50, 0.01); err != nil {
 		t.Fatalf("record claude usage: %v", err)
 	}
-	if _, err := RecordTokenUsage(ctx, pool, runID, "codex", 200, 75, 0.02); err != nil {
+	if _, err := RecordTokenUsage(ctx, pool, runID, "codex", "turn-1", 200, 75, 0.02); err != nil {
 		t.Fatalf("record codex usage: %v", err)
 	}
 
@@ -101,7 +101,7 @@ func TestTokenUsageSummaryRespectsSinceWindow(t *testing.T) {
 	projectID := setupProject(t, pool)
 	runID := insertRun(t, pool, projectID, time.Now(), time.Now())
 
-	if _, err := RecordTokenUsage(ctx, pool, runID, "claude", 100, 50, 0.01); err != nil {
+	if _, err := RecordTokenUsage(ctx, pool, runID, "claude", "turn-1", 100, 50, 0.01); err != nil {
 		t.Fatalf("record usage: %v", err)
 	}
 
@@ -120,7 +120,7 @@ func TestHourlyUsageAndPeakOffPeak(t *testing.T) {
 	projectID := setupProject(t, pool)
 	runID := insertRun(t, pool, projectID, time.Now(), time.Now())
 
-	if _, err := RecordTokenUsage(ctx, pool, runID, "claude", 1000, 0, 0); err != nil {
+	if _, err := RecordTokenUsage(ctx, pool, runID, "claude", "turn-1", 1000, 0, 0); err != nil {
 		t.Fatalf("record usage: %v", err)
 	}
 
@@ -187,7 +187,7 @@ func TestResourceUseSumsDurationPerProvider(t *testing.T) {
 
 	start := time.Now().Add(-time.Hour)
 	runID := insertRun(t, pool, projectID, start, start.Add(30*time.Minute))
-	if _, err := RecordTokenUsage(ctx, pool, runID, "claude", 10, 10, 0); err != nil {
+	if _, err := RecordTokenUsage(ctx, pool, runID, "claude", "turn-1", 10, 10, 0); err != nil {
 		t.Fatalf("record usage: %v", err)
 	}
 
@@ -200,5 +200,47 @@ func TestResourceUseSumsDurationPerProvider(t *testing.T) {
 	}
 	if usages[0].TotalDuration < 29*time.Minute || usages[0].TotalDuration > 31*time.Minute {
 		t.Fatalf("duration = %v, want ~30m", usages[0].TotalDuration)
+	}
+}
+
+func TestRecordTokenUsageIsIdempotentOnRedelivery(t *testing.T) {
+	pool := setupPool(t)
+	ctx := context.Background()
+	projectID := setupProject(t, pool)
+	runID := insertRun(t, pool, projectID, time.Now(), time.Now())
+
+	firstID, err := RecordTokenUsage(ctx, pool, runID, "claude", "turn-1", 100, 50, 0.01)
+	if err != nil {
+		t.Fatalf("record usage (first delivery): %v", err)
+	}
+
+	secondID, err := RecordTokenUsage(ctx, pool, runID, "claude", "turn-1", 100, 50, 0.01)
+	if err != nil {
+		t.Fatalf("record usage (redelivery): %v", err)
+	}
+	if secondID != firstID {
+		t.Fatalf("redelivery returned id %q, want the original %q", secondID, firstID)
+	}
+
+	summaries, err := TokenUsageSummary(ctx, pool, projectID, time.Now().Add(-time.Hour))
+	if err != nil {
+		t.Fatalf("summary: %v", err)
+	}
+	if len(summaries) != 1 {
+		t.Fatalf("got %d summaries after a redelivered usage report, want 1 (no duplicate row)", len(summaries))
+	}
+	if summaries[0].InputTokens != 100 || summaries[0].RunCount != 1 {
+		t.Fatalf("summary = %+v, want input=100 runs=1 (redelivery must not double-count)", summaries[0])
+	}
+
+	if _, err := RecordTokenUsage(ctx, pool, runID, "claude", "turn-2", 100, 50, 0.01); err != nil {
+		t.Fatalf("record usage (different idempotency key): %v", err)
+	}
+	summaries, err = TokenUsageSummary(ctx, pool, projectID, time.Now().Add(-time.Hour))
+	if err != nil {
+		t.Fatalf("summary after turn-2: %v", err)
+	}
+	if len(summaries) != 1 || summaries[0].InputTokens != 200 {
+		t.Fatalf("summary after a genuinely new event = %+v, want one row with input=200", summaries)
 	}
 }

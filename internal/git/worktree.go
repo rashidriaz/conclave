@@ -62,8 +62,29 @@ func EnsureWorktree(ctx context.Context, repoPath, worktreePath, branch, baseBra
 // RemoveWorktree removes worktreePath from repoPath, and deletes branch
 // too if deleteBranch is true (once its PR has merged, say). It does not
 // fail if worktreePath is already gone.
-func RemoveWorktree(ctx context.Context, repoPath, worktreePath string, deleteBranch bool, branch string) error {
-	if _, err := run(ctx, repoPath, "git", "worktree", "remove", worktreePath, "--force"); err != nil {
+//
+// Unless force is true, it refuses to remove a worktree that has
+// uncommitted changes (checked via `git status --porcelain`) instead of
+// silently discarding them - a run that "finished" without everything
+// committed must not lose that work just because cleanup ran. force
+// removes unconditionally, same as git's own --force flag, for a caller
+// that has already decided the work there is disposable.
+func RemoveWorktree(ctx context.Context, repoPath, worktreePath string, force, deleteBranch bool, branch string) error {
+	if !force && isWorktree(worktreePath) {
+		status, err := run(ctx, worktreePath, "git", "status", "--porcelain")
+		if err != nil {
+			return fmt.Errorf("check worktree status before removing %s: %w", worktreePath, err)
+		}
+		if status != "" {
+			return fmt.Errorf("worktree %s has uncommitted changes, refusing to remove (pass force to discard them):\n%s", worktreePath, status)
+		}
+	}
+
+	args := []string{"worktree", "remove", worktreePath}
+	if force {
+		args = append(args, "--force")
+	}
+	if _, err := run(ctx, repoPath, "git", args...); err != nil {
 		return fmt.Errorf("remove worktree: %w", err)
 	}
 	if deleteBranch {

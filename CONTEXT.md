@@ -465,3 +465,20 @@ brand-new `0008-frontend-pr-ticket-consolidation.md`/`0009-frontend-docs-bundle.
 PR #81). No file-path conflict, so it merges silently - but once both land on `develop` the
 numbers collide. Filed as CV-49 rather than fixed here, since it's the frontend session's own
 file to renumber, not this session's to edit outside its own scope.
+
+## CV-51: root Makefile (decision 0020)
+
+One entry point (`make help` default) for test/test-e2e/run-desktop/run-web/run-native/
+docker-up/docker-down/migrate/storybook/lint/build. New `cmd/migrate` CLI (no prior caller for
+`db.Migrate` existed besides the desktop app's `Startup`). `test-e2e`/`run-web`/`run-native`
+stubbed with a TODO and a non-zero exit, honestly, since Phase 2/3's `internal/api` isn't wired
+up yet and there's no e2e tooling - a silent no-op would be worse than a visible "not built
+yet." `docker-up`/`docker-down` wrap the existing observability compose stack; confirmed (not
+just assumed) Postgres is containerized nowhere in this repo, per decision 0015.
+
+Checked the frontend's own `package.json` scripts directly off its branch rather than asking
+the frontend session, per the instruction. Caught and fixed two real bugs by actually running
+the Makefile instead of just reading it: `build-frontend` failed on a fresh checkout (missing
+Wails JS bindings - `wails build` generates them internally but a plain `npm run build` doesn't);
+`help`'s target-name regex excluded digits, so `test-e2e` silently never showed up in the
+listing.

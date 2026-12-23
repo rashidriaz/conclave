@@ -1,0 +1,39 @@
+name: Feature request
+description: Propose something new or a change in behavior
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What's missing or awkward today? Who runs into this, and when?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What you'd like to see. Sketch the behavior, not necessarily the implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Orchestrator (subprocess supervisor, API)
+        - Database / migrations
+        - Git / worktree integration
+        - HITL / review council / write-back
+        - Lifecycle / archiving
+        - Observability (metrics, logging)
+        - Frontend (Wails UI)
+        - Installer / CLI provisioning
+        - CI / tooling
+        - Other
+    validations:
+      required: true

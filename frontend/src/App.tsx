@@ -6,7 +6,7 @@ import { PlanningScreen } from "./screens/Planning/PlanningScreen";
 import { DocumentGraphScreen, type SubTask } from "./screens/DocumentGraph/DocumentGraphScreen";
 import { SubTaskDetailScreen } from "./screens/SubTaskDetail/SubTaskDetailScreen";
 import { OrchestrationScreen } from "./screens/Orchestration/OrchestrationScreen";
-import { RunDetailScreen } from "./screens/RunDetail/RunDetailScreen";
+import { RunDetailScreen, type RunDetailScreenProps } from "./screens/RunDetail/RunDetailScreen";
 import { PRReviewsScreen, type PullRequest } from "./screens/PRReviews/PRReviewsScreen";
 import { PRDetailScreen } from "./screens/PRDetail/PRDetailScreen";
 import { RolesScreen } from "./screens/Roles/RolesScreen";
@@ -142,6 +142,7 @@ const PRS: PullRequest[] = [
     claimed: "9m ago",
     hasDetail: true,
     githubUrl: "https://github.com/example/conclave/pull/142",
+    ticket: "CNV-104",
   },
   {
     repo: "conclave",
@@ -154,6 +155,7 @@ const PRS: PullRequest[] = [
     claimed: "28m ago",
     hasDetail: false,
     githubUrl: "https://github.com/example/conclave/pull/141",
+    ticket: "CNV-108",
   },
   {
     repo: "conclave-platform",
@@ -166,8 +168,78 @@ const PRS: PullRequest[] = [
     claimed: "2h ago",
     hasDetail: false,
     githubUrl: "https://github.com/example/conclave-platform/pull/58",
+    ticket: "CNV-096",
   },
 ];
+
+type RunDetailData = Omit<RunDetailScreenProps, "onBack" | "onOpenPr"> & {
+  pr?: PullRequest;
+};
+
+const RUN_DETAILS: Record<string, RunDetailData> = {
+  "run-4471": {
+    runId: "run-4471",
+    title: "Worktree spawner for per-task forks",
+    status: "done",
+    ticket: "CNV-104",
+    branch: "task/cnv-104-spawner",
+    prNumber: "#142",
+    hitlWasOn: false,
+    meta: [
+      { label: "Agent", value: "Claude Code" },
+      { label: "Worktree", value: "cnv-104-spawner" },
+    ],
+    timeline: [{ text: "Status → done · PR #142 opened against cnv-104", time: "just now" }],
+    logs: [{ time: "21:08:17", text: "reading ticket CNV-104 requirements..." }],
+    contextItems: [
+      {
+        kind: "Requirement",
+        text: "FR9 — spawn must fork a worktree per task from the ticket branch",
+      },
+    ],
+    decisions: [
+      {
+        title: "Worktree fork point",
+        time: "21:08:19",
+        chose: "forked from the ticket branch cnv-104, not develop",
+        over: "forking from develop directly",
+        why: "ADR-07 requires every task worktree to fork from its ticket branch.",
+      },
+    ],
+    pr: PRS[0],
+  },
+  "run-4470": {
+    runId: "run-4470",
+    title: "Billion-context wiring into spawn payload",
+    status: "needs review",
+    ticket: "CNV-104",
+    branch: "task/cnv-104-context",
+    hitlWasOn: false,
+    meta: [
+      { label: "Agent", value: "Codex" },
+      { label: "Worktree", value: "cnv-104-context" },
+    ],
+    timeline: [{ text: "Status → needs review · awaiting Claude cross-review", time: "6m ago" }],
+    logs: [
+      { time: "21:41:02", text: "consulting Codex on reference-passing across worktree boundary" },
+    ],
+    contextItems: [
+      {
+        kind: "Requirement",
+        text: "FR9 — spawn must fork a worktree per task from the ticket branch",
+      },
+    ],
+    decisions: [
+      {
+        title: "Context hand-off shape",
+        time: "21:41:05",
+        chose: "pass the context by reference across the worktree boundary",
+        over: "copying the full context payload into each worktree",
+        why: "a copy would double memory per concurrent task and drift from the source once updated.",
+      },
+    ],
+  },
+};
 
 type View =
   | { screen: "tickets" }
@@ -175,7 +247,7 @@ type View =
   | { screen: "docgraph" }
   | { screen: "subtaskdetail"; task: SubTask }
   | { screen: "orchestration" }
-  | { screen: "rundetail" }
+  | { screen: "rundetail"; runId: string }
   | { screen: "prreviews" }
   | { screen: "prdetail"; pr: PullRequest }
   | { screen: "roles" }
@@ -272,7 +344,9 @@ function App() {
             setView({ screen: "docgraph" });
           }}
           onViewRun={() => {
-            setView({ screen: "rundetail" });
+            // SubTask carries no run reference yet (DOCGRAPH_TASKS/SubTask has no
+            // run id field) - defaulting to the spawner run until that mapping exists.
+            setView({ screen: "rundetail", runId: "run-4471" });
           }}
         />
       );
@@ -322,55 +396,44 @@ function App() {
           playbookOptions={[
             { name: "dependency-bump-changelog", specialist: "dependency-updater" },
           ]}
-          onOpenRunDetail={() => {
-            setView({ screen: "rundetail" });
+          onOpenRunDetail={(id) => {
+            setView({ screen: "rundetail", runId: id });
           }}
         />
       );
       break;
-    case "rundetail":
+    case "rundetail": {
+      const run = RUN_DETAILS[view.runId] ?? RUN_DETAILS["run-4471"];
+      const runPr = run.pr;
       content = (
         <RunDetailScreen
-          runId="run-4471"
-          title="Worktree spawner for per-task forks"
-          status="done"
-          ticket="CNV-104"
-          branch="task/cnv-104-spawner"
-          prNumber="#142"
-          hitlWasOn={false}
-          meta={[
-            { label: "Agent", value: "Claude Code" },
-            { label: "Worktree", value: "cnv-104-spawner" },
-          ]}
-          timeline={[{ text: "Status → done · PR #142 opened against cnv-104", time: "just now" }]}
-          logs={[{ time: "21:08:17", text: "reading ticket CNV-104 requirements..." }]}
-          contextItems={[
-            {
-              kind: "Requirement",
-              text: "FR9 — spawn must fork a worktree per task from the ticket branch",
-            },
-          ]}
-          decisions={[
-            {
-              title: "Worktree fork point",
-              time: "21:08:19",
-              chose: "forked from the ticket branch cnv-104, not develop",
-              over: "forking from develop directly",
-              why: "ADR-07 requires every task worktree to fork from its ticket branch.",
-            },
-          ]}
+          key={run.runId}
+          runId={run.runId}
+          title={run.title}
+          status={run.status}
+          ticket={run.ticket}
+          branch={run.branch}
+          prNumber={run.prNumber}
+          hitlWasOn={run.hitlWasOn}
+          meta={run.meta}
+          timeline={run.timeline}
+          logs={run.logs}
+          contextItems={run.contextItems}
+          decisions={run.decisions}
           onBack={() => {
             setView({ screen: "orchestration" });
           }}
-          onOpenPr={() => {
-            setView({
-              screen: "prdetail",
-              pr: PRS[0],
-            });
-          }}
+          onOpenPr={
+            runPr
+              ? () => {
+                  setView({ screen: "prdetail", pr: runPr });
+                }
+              : undefined
+          }
         />
       );
       break;
+    }
     case "prreviews":
       content = (
         <PRReviewsScreen
@@ -384,12 +447,13 @@ function App() {
     case "prdetail":
       content = (
         <PRDetailScreen
+          key={view.pr.githubUrl}
           repo={view.pr.repo}
           number={view.pr.number}
           title={view.pr.title}
           author={view.pr.author}
           opened={view.pr.opened}
-          ticket="CNV-104"
+          ticket={view.pr.ticket}
           branchFlow="task/cnv-104-spawner → cnv-104"
           githubUrl={view.pr.githubUrl}
           files={[

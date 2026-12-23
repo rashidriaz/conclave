@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Badge } from "../../components/Badge/Badge";
 import { Avatar } from "../../components/Avatar/Avatar";
+import { Button } from "../../components/Button/Button";
 import "./PlanningScreen.css";
 
 export type PlanningAgent = "claude" | "codex";
@@ -108,9 +109,9 @@ export function PlanningScreen({
                     {task}
                   </div>
                 ))}
-                <button type="button" className="planning-screen__approve" onClick={onBack}>
+                <Button type="button" variant="primary" className="planning-screen__approve" onClick={onBack}>
                   Approve &amp; create {subTasks.length} sub-tasks → back to Tickets
-                </button>
+                </Button>
               </div>
             ) : (
               <button
@@ -178,8 +179,9 @@ export function PlanningScreen({
                 disabled={sent}
                 aria-label="Message"
               />
-              <button
+              <Button
                 type="button"
+                variant="primary"
                 className="planning-screen__composer-send"
                 disabled={sent}
                 onClick={() => {
@@ -187,7 +189,7 @@ export function PlanningScreen({
                 }}
               >
                 {sent ? "Sent" : "Send"}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

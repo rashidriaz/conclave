@@ -134,7 +134,6 @@
   flex: 0 0 auto;
 }
 
-.planning-screen__approve,
 .planning-screen__propose {
   border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-4);
@@ -142,19 +141,15 @@
   font-weight: 600;
   cursor: pointer;
   text-align: center;
-}
-
-.planning-screen__approve {
-  background: var(--color-primary);
-  color: var(--color-primary-contrast);
-  border: none;
-  margin-top: var(--space-1);
-}
-
-.planning-screen__propose {
   background: transparent;
   border: 1px solid var(--color-border);
   color: var(--color-text-muted);
+}
+
+/* .planning-screen__approve now renders via the shared Button (variant="primary");
+   only the layout-specific margin stays here. */
+.planning-screen__approve {
+  margin-top: var(--space-1);
 }
 
 .planning-screen__chat {
@@ -271,19 +266,5 @@
   opacity: 0.5;
 }
 
-.planning-screen__composer-send {
-  background: var(--color-primary);
-  color: var(--color-primary-contrast);
-  border: none;
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.planning-screen__composer-send:disabled {
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  cursor: not-allowed;
-}
+/* .planning-screen__composer-send now renders via the shared Button (variant="primary");
+   its disabled look comes from Button's own :disabled rule. */

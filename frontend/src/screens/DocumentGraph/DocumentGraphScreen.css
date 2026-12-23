@@ -372,22 +372,8 @@
   opacity: 0.5;
 }
 
-.doc-graph__composer-send {
-  background: var(--color-primary);
-  color: var(--color-primary-contrast);
-  border: none;
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.doc-graph__composer-send:disabled {
-  background: var(--color-bg);
-  color: var(--color-text-muted);
-  cursor: not-allowed;
-}
+/* .doc-graph__composer-send now renders via the shared Button (variant="primary");
+   its disabled look comes from Button's own :disabled rule. */
 
 .doc-graph__document-grid {
   display: grid;

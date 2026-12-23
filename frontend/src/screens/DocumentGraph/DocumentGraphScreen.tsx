@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Avatar } from "../../components/Avatar/Avatar";
 import { Badge, type BadgeVariant } from "../../components/Badge/Badge";
+import { Button } from "../../components/Button/Button";
 import { Tabs } from "../../components/Tabs/Tabs";
 import {
   Table,
@@ -352,8 +353,9 @@ export function DocumentGraphScreen({
                   disabled={extraSent}
                   aria-label="Message"
                 />
-                <button
+                <Button
                   type="button"
+                  variant="primary"
                   className="doc-graph__composer-send"
                   disabled={extraSent}
                   onClick={() => {
@@ -362,7 +364,7 @@ export function DocumentGraphScreen({
                   }}
                 >
                   {extraSent ? "Sent" : "Send"}
-                </button>
+                </Button>
               </div>
             </div>
           </div>

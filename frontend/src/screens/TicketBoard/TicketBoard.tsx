@@ -23,9 +23,16 @@ export interface TicketBoardProps {
   openCount: number;
   inReviewCount: number;
   onFetchTicket?: (key: string) => void;
+  onOpenTicket?: (ticket: Ticket) => void;
 }
 
-export function TicketBoard({ columns, openCount, inReviewCount, onFetchTicket }: TicketBoardProps) {
+export function TicketBoard({
+  columns,
+  openCount,
+  inReviewCount,
+  onFetchTicket,
+  onOpenTicket,
+}: TicketBoardProps) {
   return (
     <div className="ticket-board">
       <div className="ticket-board__header">
@@ -59,7 +66,17 @@ export function TicketBoard({ columns, openCount, inReviewCount, onFetchTicket }
               <span className="ticket-board__column-count">{column.tickets.length}</span>
             </div>
             {column.tickets.map((ticket) => (
-              <Card key={ticket.key} className="ticket-board__card">
+              <Card
+                key={ticket.key}
+                className="ticket-board__card"
+                onClick={
+                  onOpenTicket
+                    ? () => {
+                        onOpenTicket(ticket);
+                      }
+                    : undefined
+                }
+              >
                 <div className="ticket-board__card-top">
                   <span className="ticket-board__key">{ticket.key}</span>
                   <Badge variant={ticket.statusVariant}>{ticket.status}</Badge>

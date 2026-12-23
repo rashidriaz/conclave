@@ -50,6 +50,8 @@ export interface PRDetailScreenProps {
   changesRequestedComment: ReviewComment;
   checks: CheckItem[];
   onBack?: () => void;
+  onApprove?: () => void;
+  onRequestChanges?: () => void;
 }
 
 export function PRDetailScreen({
@@ -66,6 +68,8 @@ export function PRDetailScreen({
   changesRequestedComment,
   checks,
   onBack,
+  onApprove,
+  onRequestChanges,
 }: PRDetailScreenProps) {
   const [verdict, setVerdict] = useState<PrVerdict>("pending");
   const [expandedFile, setExpandedFile] = useState<string | null>(null);
@@ -209,6 +213,7 @@ export function PRDetailScreen({
             className="pr-detail__request-changes"
             onClick={() => {
               setVerdict("changes");
+              onRequestChanges?.();
             }}
           >
             Request changes
@@ -218,6 +223,7 @@ export function PRDetailScreen({
             className="pr-detail__approve"
             onClick={() => {
               setVerdict("approved");
+              onApprove?.();
             }}
           >
             Approve

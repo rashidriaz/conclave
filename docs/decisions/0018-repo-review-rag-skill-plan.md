@@ -81,7 +81,9 @@ in `docs/decisions/` - before it lands, not after.
 
 ## What's built so far
 
-Nothing beyond this plan. No code, no hook, no schema change. The next step, if approved, is a
-small vertical slice (index `docs/decisions/` only, one hard-coded test diff, no hook wiring
-yet) to validate the retrieval-quality assumption before building the full pre-commit-blocking
-pipeline.
+The retrieval-quality vertical slice this plan named as its first step is done - see decision
+[0022](0022-repo-review-rag-retrieval-slice-result.md): `internal/reporeview` chunks
+`docs/decisions/` and ranks chunks against a diff by embedding similarity, validated against two
+hard-coded test diffs. Still not built: the LLM contradiction-check call, the pre-commit hook,
+and the dismissal store - this plan's design for all three stands as written above, unchanged by
+the slice.

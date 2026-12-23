@@ -6,6 +6,13 @@ import "sync"
 // shared (non-isolated) worktree, so a second concurrent run against the
 // same repo can be warned and offered an isolated worktree instead of
 // silently racing the first run's working tree.
+//
+// Known gap: this is purely in-memory and process-local. A crash or restart
+// silently forgets every claim here - not a stuck-lock problem (nothing needs
+// releasing), but it also means a shared worktree a killed run left mid-operation
+// (partial/uncommitted state) is NOT detected as unsafe to reuse; a new run can
+// TryAcquire it straight away. Fine while every run is isolated by default; revisit
+// with a DB-backed claim + startup sweep before shared worktrees are the common case.
 type ActiveRunRegistry struct {
 	mu     sync.Mutex
 	active map[string]bool

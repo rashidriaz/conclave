@@ -70,4 +70,29 @@ describe("Tabs", () => {
     expect(onChange).toHaveBeenCalledWith("chat");
     expect(screen.getByText("Plan content")).toBeInTheDocument();
   });
+
+  it("falls back to the first new tab when the tabs prop changes and drops the active id", async () => {
+    const { rerender } = render(<Tabs tabs={TABS} />);
+    await userEvent.click(screen.getByRole("tab", { name: "Chat" }));
+    expect(screen.getByText("Chat content")).toBeInTheDocument();
+
+    const NEXT_TABS = [
+      { id: "alpha", label: "Alpha", content: <p>Alpha content</p> },
+      { id: "beta", label: "Beta", content: <p>Beta content</p> },
+    ];
+    rerender(<Tabs tabs={NEXT_TABS} />);
+
+    expect(screen.getByText("Alpha content")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Alpha" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("tab", { name: "Chat" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the active id when the tabs prop changes but still contains it", async () => {
+    const { rerender } = render(<Tabs tabs={TABS} />);
+    await userEvent.click(screen.getByRole("tab", { name: "Agents" }));
+
+    rerender(<Tabs tabs={[...TABS].reverse()} />);
+
+    expect(screen.getByText("Agents content")).toBeInTheDocument();
+  });
 });

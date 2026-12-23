@@ -19,7 +19,11 @@ export function Tabs({ tabs, defaultTab, value, onChange }: TabsProps) {
   const [internalValue, setInternalValue] = useState(defaultTab ?? tabs[0]?.id);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const activeId = value ?? internalValue;
+  const fallbackValue = defaultTab ?? tabs[0]?.id;
+  const reconciledInternalValue = tabs.some((tab) => tab.id === internalValue)
+    ? internalValue
+    : fallbackValue;
+  const activeId = value ?? reconciledInternalValue;
 
   const selectTab = (id: string) => {
     if (value === undefined) setInternalValue(id);

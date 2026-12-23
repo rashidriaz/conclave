@@ -35,7 +35,7 @@ its own `components/` folder instead — not before that need is real
 
 A screen's own file (`screens/<Name>/<Name>.tsx`) is pure and
 prop-driven, same as `hooks-and-state.md` describes. `App.tsx` is the only
-place that decides *which* screen is currently rendered (today: just
-`TicketBoard`, wrapped in `AppShell`; as more screens land, this becomes
-a small switch on "active nav item" local state — see `layout.md` for why
-there's no router yet).
+place that decides *which* screen is currently rendered: today a small
+switch on "active nav item" local state, already choosing between
+`TicketBoard`, `PlanningScreen` and `DocumentGraphScreen`, wrapped in
+`AppShell` — see `layout.md` for why there's no router yet.

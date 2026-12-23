@@ -284,3 +284,49 @@ func TestRecoverIncompleteRollsBackAnUnfinishedArchive(t *testing.T) {
 		t.Fatalf("original should still exist after rollback: %v", err)
 	}
 }
+
+func TestRecoverIncompleteFinishesAnArchiveWithLeftoverOriginal(t *testing.T) {
+	pool := setupPool(t)
+	ctx := context.Background()
+	archiveRoot := filepath.Join(t.TempDir(), "archive")
+
+	runID := setupTerminalRun(t, pool, 1, archiveRoot, time.Now().Add(-48*time.Hour))
+	artifactPath := writeArtifactDir(t, "crash mid-delete, blob already complete")
+	artifactID, err := CreateArtifact(ctx, pool, runID, "worktree", artifactPath)
+	if err != nil {
+		t.Fatalf("create artifact: %v", err)
+	}
+
+	// Simulate a crash between the compress finishing (blob complete, atomically
+	// renamed into place) and os.RemoveAll(artifactPath) finishing - the original
+	// is left behind entirely, the sharpest case of RemoveAll's non-atomicity.
+	// Before the fix, recoverOne saw blobExists && originalExists and rolled this
+	// back to "live", presenting the (here, fully intact, in general partially
+	// destroyed) original as the live artifact even though a complete blob exists.
+	if err := os.MkdirAll(archiveRoot, 0o755); err != nil {
+		t.Fatalf("mkdir archive root: %v", err)
+	}
+	blobPath := filepath.Join(archiveRoot, artifactID+".tar.gz")
+	if err := compressDir(artifactPath, blobPath); err != nil {
+		t.Fatalf("compress: %v", err)
+	}
+	// artifactPath is deliberately NOT removed here - that's the crash.
+	if _, err := pool.Exec(ctx, `UPDATE artifacts SET status = 'archiving' WHERE id = $1`, artifactID); err != nil {
+		t.Fatalf("mark archiving: %v", err)
+	}
+
+	if err := RecoverIncomplete(ctx, pool); err != nil {
+		t.Fatalf("recover incomplete: %v", err)
+	}
+
+	var status string
+	if err := pool.QueryRow(ctx, `SELECT status FROM artifacts WHERE id = $1`, artifactID).Scan(&status); err != nil {
+		t.Fatalf("select artifact: %v", err)
+	}
+	if status != "archived" {
+		t.Fatalf("status = %q, want archived (the blob was already complete - must finish, never roll back to live)", status)
+	}
+	if _, err := os.Stat(artifactPath); !os.IsNotExist(err) {
+		t.Fatalf("original should have been removed once recovery finished the archive, stat err = %v", err)
+	}
+}

@@ -15,6 +15,7 @@ const PRS: PullRequest[] = [
     claimed: "9m ago",
     hasDetail: true,
     githubUrl: "https://github.com/example/conclave/pull/142",
+    ticket: "CNV-104",
   },
   {
     repo: "conclave-platform",
@@ -27,6 +28,7 @@ const PRS: PullRequest[] = [
     claimed: "2h ago",
     hasDetail: false,
     githubUrl: "https://github.com/example/conclave-platform/pull/58",
+    ticket: "CNV-096",
   },
 ];
 

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Avatar } from "../../components/Avatar/Avatar";
 import { Badge, type BadgeVariant } from "../../components/Badge/Badge";
 import { Card } from "../../components/Card/Card";
@@ -26,6 +27,8 @@ export interface TicketBoardProps {
 }
 
 export function TicketBoard({ columns, openCount, inReviewCount, onFetchTicket }: TicketBoardProps) {
+  const [jiraKey, setJiraKey] = useState("");
+
   return (
     <div className="ticket-board">
       <div className="ticket-board__header">
@@ -40,11 +43,15 @@ export function TicketBoard({ columns, openCount, inReviewCount, onFetchTicket }
             className="ticket-board__fetch-input"
             placeholder="Jira key, e.g. CNV-118"
             aria-label="Jira key"
+            value={jiraKey}
+            onChange={(e) => {
+              setJiraKey(e.target.value);
+            }}
           />
           <button
             type="button"
             className="ticket-board__fetch-button"
-            onClick={() => onFetchTicket?.("")}
+            onClick={() => onFetchTicket?.(jiraKey)}
           >
             Fetch ticket
           </button>

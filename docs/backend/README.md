@@ -29,6 +29,9 @@ Shared packages (`pkg/`):
 
 Observability infra (Grafana/Loki/Prometheus) has its own bundle: [docs/observability/](../observability/README.md).
 
+[dev-workflow.md](dev-workflow.md) covers the root `Makefile` - every way to run, build, test,
+and lint Conclave today, and what it doesn't cover yet.
+
 Frontend's doc bundle is `docs/frontend/` - maintained by the frontend session.
 
 ## Feature boundaries

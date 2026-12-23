@@ -71,8 +71,18 @@ func compressDir(srcDir, dstFile string) error {
 	return os.Rename(tmpPath, dstFile)
 }
 
-// decompressDir reverses compressDir, extracting srcFile into dstDir.
+// decompressDir reverses compressDir, extracting srcFile into dstDir. It extracts into a sibling
+// temp directory first and renames into place at the end, mirroring compressDir's own temp+rename
+// pattern above - so a crash mid-extraction never leaves dstDir partially populated. recoverOne's
+// "restoring" case depends on that: it treats dstDir's existence as "the restore finished",
+// which is only true once this function makes it true atomically.
 func decompressDir(srcFile, dstDir string) error {
+	tmpDir, err := os.MkdirTemp(filepath.Dir(dstDir), filepath.Base(dstDir)+".tmp-*")
+	if err != nil {
+		return fmt.Errorf("create temp restore dir: %w", err)
+	}
+	defer os.RemoveAll(tmpDir)
+
 	f, err := os.Open(srcFile)
 	if err != nil {
 		return fmt.Errorf("open archive %s: %w", srcFile, err)
@@ -95,7 +105,7 @@ func decompressDir(srcFile, dstDir string) error {
 			return fmt.Errorf("read archive entry: %w", err)
 		}
 
-		target, err := safeJoin(dstDir, hdr.Name)
+		target, err := safeJoin(tmpDir, hdr.Name)
 		if err != nil {
 			return err
 		}
@@ -122,7 +132,8 @@ func decompressDir(srcFile, dstDir string) error {
 			}
 		}
 	}
-	return nil
+
+	return os.Rename(tmpDir, dstDir)
 }
 
 // safeJoin joins dstDir with a tar entry's name, rejecting an entry

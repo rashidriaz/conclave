@@ -63,27 +63,24 @@ in `docs/decisions/` - before it lands, not after.
 - Every run writes a timestamped report: raw run data (findings, verdicts, dismissals applied)
   as JSON, rendered to HTML via a small Go template + a `go run` script that can re-render any
   stored run on demand - so a report is always reproducible later, not just shown once and lost.
-- Reports live under `.conclave-review/reports/<timestamp>.json` (+ rendered `.html`), gitignored
-  (local review history, not repo content) unless the user wants them committed.
+- Reports live under `.conclave-review/reports/<timestamp>.json` (+ rendered `.html`), committed
+  (not gitignored) - see decision 0023 for why.
 
 ## Open questions (for the user, not decided here)
 
+Resolved by the user and recorded in decision [0023](0023-repo-review-rag-pipeline-built.md):
+dismissal store and review history are committed/shared (not gitignored); scope stays repo-local;
+no bypass flag. Still genuinely open, not yet acted on:
+
 - Where do per-module/per-language rule sets actually live, and who writes the first ones? This
-  plan assumes a new `docs/review-rules/<module-or-language>.md` per set, but that's a guess.
-- Should the dismissal store be committed (shared review history across the team) or
-  gitignored (per-machine)? Shared needs conflict-resolution on simultaneous dismissals;
-  per-machine loses history on a fresh clone.
-- Blocking every commit is strict - does the user want a bypass for a deliberate WIP commit
-  (e.g. `git commit --no-verify`, already disallowed by this repo's git safety convention for
-  Claude sessions, but a human developer might reasonably want one)?
-- Scope of "every commit": this repo only, or does Conclave itself (the product) later offer
-  this as a reusable capability for a user's own repos? This plan assumes repo-local only.
+  plan assumes a new `docs/review-rules/<module-or-language>.md` per set, but that's a guess, and
+  decision 0023's pipeline doesn't read such a directory yet.
 
 ## What's built so far
 
-The retrieval-quality vertical slice this plan named as its first step is done - see decision
-[0022](0022-repo-review-rag-retrieval-slice-result.md): `internal/reporeview` chunks
-`docs/decisions/` and ranks chunks against a diff by embedding similarity, validated against two
-hard-coded test diffs. Still not built: the LLM contradiction-check call, the pre-commit hook,
-and the dismissal store - this plan's design for all three stands as written above, unchanged by
-the slice.
+The retrieval-quality vertical slice is done - decision
+[0022](0022-repo-review-rag-retrieval-slice-result.md). The full in-repo pipeline (finding ids,
+dismissal store, report JSON+HTML, the LLM reviewer call, the `cmd/reporeview` entry point) is
+also done - decision [0023](0023-repo-review-rag-pipeline-built.md), which also explains why the
+actual `.githooks/pre-commit` wiring is deliberately a separate, later PR. This plan's design
+stands as written above; 0023 records only how its open questions were resolved.

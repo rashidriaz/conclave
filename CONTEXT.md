@@ -447,3 +447,21 @@ direct confirmation did this session proceed:
   pending user approval**, since those specific choices (hand-rolled exporter, Docker-log-driven
   shipping) were this session's own judgment call under the overnight directive, not something
   the user specified - consistent with the brief's own rule about AI-made overnight calls.
+
+## CV-50: local integration check (decision 0019) - clean
+
+Per a follow-up instruction (keep going, verify integration, don't invent speculative scope),
+merged the frontend tip (`feat/35-pr-reviews-screens`, PR #100 - all 9 screens now ported) and
+this session's backend tip (`docs/CV-46-repo-review-rag-plan`, PR #96) into a scratch worktree
+off `develop`, never pushed. Clean merge, `go build`/`vet`/`test` (14 packages), frontend
+`tsc`+`vite build`, 239 frontend tests, and a real Wails binary build+boot (no crash with
+`CONCLAVE_DATABASE_URL` unset, per CV-37-39's graceful-degrade handling) all passed. No
+frontend code calls any backend API yet, so there's no live data-flow surface to break -
+expected, matches the Phase 2/3 wiring gap already on record here.
+
+One real finding, not a code bug: `docs/decisions/0008`/`0009` now mean two different things -
+backend's original pgvector-saga entries (superseded by 0015, still on record) and frontend's
+brand-new `0008-frontend-pr-ticket-consolidation.md`/`0009-frontend-docs-bundle.md` (CV-43,
+PR #81). No file-path conflict, so it merges silently - but once both land on `develop` the
+numbers collide. Filed as CV-49 rather than fixed here, since it's the frontend session's own
+file to renumber, not this session's to edit outside its own scope.

@@ -43,6 +43,8 @@ Notion"). Every ticket from CV-18 on is created in Notion, not GitHub.
 | CV-44 | Backend PR/ticket consolidation (decision 0017) | — / PR #93 | In Review |
 | CV-45 | Backend documentation restructure (docs/backend/, docs/observability/) | — / PR #95 | In Review |
 | CV-46 | Repo-review RAG skill plan (decision 0018, proposed - pending review) | — / PR #96 | In Review |
+| CV-50 | Local integration check (decision 0019) - backend+frontend merge builds and boots clean | — / PR #101 | In Review |
+| CV-49 | Decision-number collision (backend 0008/0009 vs frontend's new 0008/0009) | — | Backlog (flagged for frontend session) |
 
 ## Backend phases (stacked PR chain, open, awaiting review)
 
@@ -87,6 +89,7 @@ commit with a `CV-<id>`-named branch/PR, per the user-directed PR consolidation.
 | CV-44 | `docs/CV-44-pr-consolidation` | open (PR #93, branched from CV-42's tip) |
 | CV-45 | `docs/CV-45-backend-docs-restructure` | open (PR #95, branched from CV-44's tip) |
 | CV-46 | `docs/CV-46-repo-review-rag-plan` | open (PR #96, branched from CV-45's tip; plan only) |
+| CV-50 | `chore/CV-50-local-integration-check` | open (PR #101, branched from CV-46's tip) |
 | CV-1 | `docs/CV-1-branch-protection-rulesets` | open (PR #82, was #30; not applied — GitHub Pro/public still blocked) |
 | CV-2 | `docs/CV-2-progress-and-context-files` | open (PR #83, was #31) |
 | CV-18 | `chore/CV-18-notion-ticket-tracking` | open |

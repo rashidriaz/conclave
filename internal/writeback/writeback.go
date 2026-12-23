@@ -27,6 +27,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 )
 
@@ -94,7 +95,7 @@ type jiraTransition struct {
 }
 
 func (j JiraTarget) WriteStatus(ctx context.Context, httpClient *http.Client, ticketRef, status, note string) error {
-	transitionsURL := j.BaseURL + "/rest/api/2/issue/" + ticketRef + "/transitions"
+	transitionsURL := j.BaseURL + "/rest/api/2/issue/" + url.PathEscape(ticketRef) + "/transitions"
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, transitionsURL, nil)
 	if err != nil {
@@ -153,7 +154,7 @@ func (a AzureDevOpsTarget) WriteStatus(ctx context.Context, httpClient *http.Cli
 	}
 	// Azure DevOps's work item update API requires the JSON Patch media
 	// type specifically - a plain application/json PATCH is rejected.
-	return doPost(ctx, httpClient, http.MethodPatch, a.BaseURL+"/_apis/wit/workitems/"+ticketRef+"?api-version=7.1", "application/json-patch+json", a.Token, body)
+	return doPost(ctx, httpClient, http.MethodPatch, a.BaseURL+"/_apis/wit/workitems/"+url.PathEscape(ticketRef)+"?api-version=7.1", "application/json-patch+json", a.Token, body)
 }
 
 func doPost(ctx context.Context, httpClient *http.Client, method, url, contentType, token string, body []byte) error {

@@ -122,3 +122,46 @@ func TestWriteBackPropagatesTargetHTTPFailure(t *testing.T) {
 		t.Fatal("expected an error for a 500 response, got nil")
 	}
 }
+
+func TestJiraTargetEscapesTicketRefInURLPath(t *testing.T) {
+	var gotPath string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.EscapedPath()
+		if r.Method == http.MethodGet {
+			w.Header().Set("Content-Type", "application/json")
+			w.Write([]byte(`{"transitions":[{"id":"31","name":"Done"}]}`))
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+
+	client := NewClient(JiraTarget{BaseURL: server.URL, Token: "secret"})
+	ctx := WithOrchestratorAuthority(context.Background())
+	if err := client.WriteBack(ctx, "PROJ/1", "Done", "finished"); err != nil {
+		t.Fatalf("WriteBack: %v", err)
+	}
+	const want = "/rest/api/2/issue/PROJ%2F1/transitions"
+	if gotPath != want {
+		t.Fatalf("request path = %q, want %q (ticketRef's slash must stay inside one escaped path segment)", gotPath, want)
+	}
+}
+
+func TestAzureDevOpsTargetEscapesTicketRefInURLPath(t *testing.T) {
+	var gotPath string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.EscapedPath()
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+
+	client := NewClient(AzureDevOpsTarget{BaseURL: server.URL, Token: "secret"})
+	ctx := WithOrchestratorAuthority(context.Background())
+	if err := client.WriteBack(ctx, "team/42", "Done", "finished"); err != nil {
+		t.Fatalf("WriteBack: %v", err)
+	}
+	const want = "/_apis/wit/workitems/team%2F42"
+	if gotPath != want {
+		t.Fatalf("request path = %q, want %q (ticketRef's slash must stay inside one escaped path segment)", gotPath, want)
+	}
+}

@@ -87,6 +87,18 @@ describe("App", () => {
     );
   });
 
+  it("drills from Orchestration into a specific run's own Run Detail, not always the first run's", async () => {
+    render(<App />);
+    await userEvent.click(screen.getByRole("button", { name: "Orchestration" }));
+    await userEvent.click(screen.getByRole("button", { name: "Review" }));
+    expect(screen.getByText("run-4470")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Billion-context wiring into spawn payload" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("run-4471")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /View PR/ })).not.toBeInTheDocument();
+  });
+
   it("drills from PR Reviews into PR Detail and back", async () => {
     render(<App />);
     await userEvent.click(screen.getByRole("button", { name: "PR Reviews" }));

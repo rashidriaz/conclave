@@ -1,4 +1,4 @@
-# 0008 — One PR per Notion ticket, not one PR per component/step (frontend)
+# 0020 — One PR per Notion ticket, not one PR per component/step (frontend)
 
 **Status: proposed — pending user approval.** Made overnight under an
 explicit directive to not block on user confirmation; logged here for

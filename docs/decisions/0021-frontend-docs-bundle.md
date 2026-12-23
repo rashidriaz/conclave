@@ -1,4 +1,4 @@
-# 0009 — `docs/frontend/` documentation bundle
+# 0021 — `docs/frontend/` documentation bundle
 
 **Status: proposed — pending user approval.** Made overnight under an
 explicit directive to not block on user confirmation; logged here for
@@ -6,7 +6,7 @@ review.
 
 ## Context
 
-As part of the same overnight process overhaul as decision 0008, frontend
+As part of the same overnight process overhaul as decision 0020, frontend
 conventions existed only implicitly (in CONTEXT.md's running log and in
 the code itself), with no single reference a new contributor or session
 could read. The backend side already has `docs/backend/README.md`; the

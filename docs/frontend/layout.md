@@ -23,8 +23,10 @@ as slots (the caller composes `SidebarNav`/`SidebarNavItem` into `nav`) and
 ## No router (yet)
 
 There is deliberately no React Router (or similar) dependency. The app has
-a single always-visible sidebar and, as of CV-27, a single screen; a
-local "which nav item is active" state in `App.tsx` covers navigation
+a single always-visible sidebar and, so far, three ported screens —
+`TicketBoard`, `PlanningScreen` and `DocumentGraphScreen` (see `pages.md`) —
+switched between by a
+local "which nav item is active" state in `App.tsx`, which covers navigation
 without adding a dependency (see
 [`docs/decisions/`](../decisions/) for when this gets revisited — likely
 once enough screens exist that `App.tsx`'s own switch becomes unwieldy,

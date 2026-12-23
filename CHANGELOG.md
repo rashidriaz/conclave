@@ -42,6 +42,13 @@ rewrites the other's entries.
 
 ## Frontend
 
+- CV-48, PR #102 — Wires all 9 ported screens into real app navigation. App.tsx
+  previously only ever rendered TicketBoard; the other 8 screens existed only as
+  isolated Storybook components. Added a view-switching router-free state
+  machine, missing onOpenTicket/onOpenSubTask callbacks, and found/fixed a real
+  bug (SubTaskDetailScreen's overloaded `satisfies` prop showed the wrong
+  breadcrumb once wired into a real caller). 7 new App.test.tsx tests plus
+  live-browser verification of the full navigation chain.
 - CV-35, PR #100 — PR Reviews (state filters, reviewer avatars) + PR Detail
   (Diff/Review thread/Checks tabs, approve/request-changes verdict), composed
   from Badge/Avatar/Tabs. 13 tests total, 2 Storybook stories, screenshots.

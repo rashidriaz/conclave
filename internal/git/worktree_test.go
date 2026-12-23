@@ -80,7 +80,7 @@ func TestRemoveWorktreeDeletesBranchWhenAsked(t *testing.T) {
 	if err := EnsureWorktree(ctx, repo, worktreePath, "feature/x", "main"); err != nil {
 		t.Fatalf("EnsureWorktree: %v", err)
 	}
-	if err := RemoveWorktree(ctx, repo, worktreePath, true, "feature/x"); err != nil {
+	if err := RemoveWorktree(ctx, repo, worktreePath, false, true, "feature/x"); err != nil {
 		t.Fatalf("RemoveWorktree: %v", err)
 	}
 
@@ -93,5 +93,49 @@ func TestRemoveWorktreeDeletesBranchWhenAsked(t *testing.T) {
 	}
 	if exists {
 		t.Fatal("expected feature/x to be deleted")
+	}
+}
+
+func TestRemoveWorktreeRefusesUncommittedChangesWithoutForce(t *testing.T) {
+	ctx := context.Background()
+	repo := newTestRepo(t)
+	worktreePath := filepath.Join(t.TempDir(), "wt")
+
+	if err := EnsureWorktree(ctx, repo, worktreePath, "feature/x", "main"); err != nil {
+		t.Fatalf("EnsureWorktree: %v", err)
+	}
+	// An uncommitted change in the worktree - the work a crashed/killed run
+	// never got to commit.
+	if err := os.WriteFile(filepath.Join(worktreePath, "uncommitted.txt"), []byte("in progress"), 0o644); err != nil {
+		t.Fatalf("write uncommitted file: %v", err)
+	}
+
+	if err := RemoveWorktree(ctx, repo, worktreePath, false, false, "feature/x"); err == nil {
+		t.Fatal("expected RemoveWorktree to refuse removing a worktree with uncommitted changes")
+	}
+
+	if _, err := os.Stat(filepath.Join(worktreePath, "uncommitted.txt")); err != nil {
+		t.Fatalf("uncommitted file should still exist after a refused removal: %v", err)
+	}
+}
+
+func TestRemoveWorktreeForceDiscardsUncommittedChanges(t *testing.T) {
+	ctx := context.Background()
+	repo := newTestRepo(t)
+	worktreePath := filepath.Join(t.TempDir(), "wt")
+
+	if err := EnsureWorktree(ctx, repo, worktreePath, "feature/x", "main"); err != nil {
+		t.Fatalf("EnsureWorktree: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(worktreePath, "uncommitted.txt"), []byte("in progress"), 0o644); err != nil {
+		t.Fatalf("write uncommitted file: %v", err)
+	}
+
+	if err := RemoveWorktree(ctx, repo, worktreePath, true, false, "feature/x"); err != nil {
+		t.Fatalf("RemoveWorktree with force: %v", err)
+	}
+
+	if _, err := os.Stat(worktreePath); !os.IsNotExist(err) {
+		t.Fatalf("expected worktree dir to be gone, stat err: %v", err)
 	}
 }

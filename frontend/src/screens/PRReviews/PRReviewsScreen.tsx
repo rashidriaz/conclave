@@ -30,6 +30,7 @@ export interface PullRequest {
   claimed: string;
   hasDetail: boolean;
   githubUrl: string;
+  ticket: string;
 }
 
 export interface PRReviewsScreenProps {

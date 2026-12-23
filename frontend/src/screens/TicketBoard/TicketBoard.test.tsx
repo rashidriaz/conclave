@@ -71,4 +71,14 @@ describe("TicketBoard", () => {
     await userEvent.click(screen.getByRole("button", { name: "Fetch ticket" }));
     expect(onFetchTicket).toHaveBeenCalledTimes(1);
   });
+
+  it("calls onFetchTicket with the typed Jira key, not an empty string", async () => {
+    const onFetchTicket = vi.fn();
+    render(
+      <TicketBoard columns={COLUMNS} openCount={12} inReviewCount={3} onFetchTicket={onFetchTicket} />,
+    );
+    await userEvent.type(screen.getByLabelText("Jira key"), "CNV-999");
+    await userEvent.click(screen.getByRole("button", { name: "Fetch ticket" }));
+    expect(onFetchTicket).toHaveBeenCalledWith("CNV-999");
+  });
 });

@@ -50,7 +50,10 @@ in `docs/decisions/` - before it lands, not after.
 - Each finding gets a stable id (hash of: file path, decision chunk id, a short normalized
   description) so a re-run against an unchanged diff produces the same id.
 - A dismissal store (plain JSON or a small SQLite file under `.conclave-review/`, not
-  Conclave's own Postgres - this needs to work before Postgres is even configured) records a
+  Conclave's own Postgres - this is pre-commit tooling that must work the same way whether or
+  not a connection to Conclave's configured Postgres is reachable from wherever the hook runs
+  (a bare `git commit` outside the app's own runtime, CI without DB access), and shouldn't mix
+  review-history bookkeeping into product data regardless). It records a
   dismissed finding's id, who dismissed it, when, and why. A dismissed id is never re-flagged in
   a later run, even against a different diff, unless the underlying decision chunk itself
   changes (then it's treated as new).

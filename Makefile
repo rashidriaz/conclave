@@ -17,13 +17,15 @@ help: ## Show this list of targets
 
 ## --- test ---------------------------------------------------------------
 
-test: test-backend test-frontend ## Run backend (Go) and frontend (Vitest) tests
+test: test-backend ## Run backend (Go) tests - test-frontend/test-e2e aren't wired up yet, see each target
+	@echo "Note: test-frontend and test-e2e aren't wired up on this branch yet (frontend/package.json has no test script). Run 'make test-frontend' for why."
 
 test-backend: ## Run backend Go tests (all internal packages)
 	go test ./internal/...
 
-test-frontend: ## Run frontend Vitest tests
-	cd $(FRONTEND) && npm test
+test-frontend: ## Run frontend Vitest tests (not set up yet)
+	@echo "TODO: frontend/package.json has no \"test\" script and vitest isn't a dependency yet - nothing to run. See docs/backend/dev-workflow.md and CONTEXT.md 'Stack ancestry'."
+	@exit 1
 
 test-e2e: ## Run end-to-end tests (not set up yet)
 	@echo "TODO: no e2e tooling exists yet - nothing to run against (Phase 2/3's internal/api isn't wired up). See docs/backend/dev-workflow.md."
@@ -57,18 +59,21 @@ migrate: ## Apply DB migrations against the configured native Postgres
 
 ## --- storybook ----------------------------------------------------------------
 
-storybook: ## Run Storybook locally
-	cd $(FRONTEND) && npm run storybook
+storybook: ## Run Storybook locally (not set up yet)
+	@echo "TODO: frontend/package.json has no \"storybook\" script and storybook isn't a dependency yet - nothing to run. See docs/backend/dev-workflow.md and CONTEXT.md 'Stack ancestry'."
+	@exit 1
 
 ## --- lint -----------------------------------------------------------------
 
-lint: lint-backend lint-frontend ## Lint backend and frontend
+lint: lint-backend ## Lint backend Go code (go vet) - lint-frontend isn't wired up yet, see that target
+	@echo "Note: lint-frontend isn't wired up on this branch yet (frontend/package.json has no lint script). Run 'make lint-frontend' for why."
 
 lint-backend: ## Lint backend Go code (go vet)
 	go vet ./internal/...
 
-lint-frontend: ## Lint frontend code (eslint)
-	cd $(FRONTEND) && npm run lint
+lint-frontend: ## Lint frontend code (not set up yet)
+	@echo "TODO: frontend/package.json has no \"lint\" script and eslint isn't a dependency yet - nothing to run. See docs/backend/dev-workflow.md and CONTEXT.md 'Stack ancestry'."
+	@exit 1
 
 ## --- build ------------------------------------------------------------------
 

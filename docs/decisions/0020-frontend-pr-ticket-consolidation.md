@@ -24,7 +24,7 @@ file-level step within it.
 
 ## Decision
 
-- Closed all 28 open frontend PRs (#33–#67), each commented with why and
+- Closed all 35 open frontend PRs (#33–#67), each commented with why and
   which new PR replaces it, branches kept (nothing force-pushed or
   deleted).
 - Recreated the landed work as 7 new PRs, one per ticket, stacked via
@@ -33,7 +33,7 @@ file-level step within it.
   (CV-29). Content and branches are unchanged — this is a PR-object
   renumbering, not a rewrite.
 - Updated each affected Notion ticket's `PR` field and `Branch`/`Notes`.
-- `PROGRESS.md`'s frontend table collapsed from 28 per-step rows to 7
+- `PROGRESS.md`'s frontend table collapsed from 35 per-step rows to 7
   per-ticket rows to match.
 - Going forward (CV-30 onward), screen-porting tickets already map 1:1 to
   one PR, so this mostly affects future *component* tickets, should any
@@ -42,7 +42,7 @@ file-level step within it.
 ## Alternatives considered
 
 - **Leave the old PRs open, just stop opening per-component PRs going
-  forward.** Rejected: leaves 28 open PRs that don't match the new
+  forward.** Rejected: leaves 35 open PRs that don't match the new
   convention, forever a confusing historical artifact, and doesn't give
   the user one-PR-per-ticket review surface for work already done.
 - **Rebase/squash each ticket's branches into a single new branch instead

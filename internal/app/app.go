@@ -2,32 +2,37 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"sync"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"conclave/internal/clog"
+	"conclave/internal/config"
 	"conclave/internal/db"
 )
 
-// pgvectorMigration is the migration file that creates the pgvector extension - the one
-// migration allowed to be missing its prerequisite (the extension binaries) on a given launch.
-const pgvectorMigration = "0002_pgvector.sql"
+// configFileName is where Conclave looks for its YAML config, under the
+// OS user config directory (see os.UserConfigDir), e.g.
+// ~/.config/conclave/config.yaml on Linux or
+// %AppData%\conclave\config.yaml on Windows.
+const configFileName = "config.yaml"
+
+var log = clog.New(os.Stderr, "wails-app")
 
 // App struct
 type App struct {
 	ctx context.Context
 
-	// mu guards db, pool and shuttingDown. Wails runs OnStartup
-	// asynchronously, so Shutdown can run concurrently with, or before,
-	// Startup finishes provisioning Postgres; without this lock Shutdown
-	// could read db/pool while Startup is still writing them, or Startup
-	// could publish a now-orphaned instance after Shutdown already ran.
+	// mu guards pool and shuttingDown. Wails runs OnStartup asynchronously,
+	// so Shutdown can run concurrently with, or before, Startup finishes
+	// connecting; without this lock Shutdown could read pool while Startup
+	// is still writing it, or Startup could publish a pool nobody closes
+	// after Shutdown already ran.
 	mu           sync.Mutex
-	db           *db.Instance
 	pool         *pgxpool.Pool
 	shuttingDown bool
 }
@@ -38,100 +43,69 @@ func New() *App {
 }
 
 // Startup is called when the app starts. The context is saved so we can
-// call the runtime methods, and Conclave's own embedded Postgres instance
-// is provisioned, has pgvector installed if a CI-built release is present
-// alongside the binary, and is migrated.
+// call the runtime methods, and Conclave connects to the native Postgres
+// named by CONCLAVE_DATABASE_URL, ensures pgvector is available, and
+// applies migrations.
 func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
 
-	dataDir, err := os.UserConfigDir()
+	configDir, err := os.UserConfigDir()
 	if err != nil {
-		log.Printf("startup: resolve user config dir: %v", err)
+		log.Error("startup: resolve user config dir", err)
 		return
 	}
-	dataDir = filepath.Join(dataDir, "conclave")
-
-	instance, err := db.Start(dataDir)
+	cfg, err := config.Load(filepath.Join(configDir, "conclave", configFileName))
 	if err != nil {
-		log.Printf("startup: start embedded postgres: %v", err)
+		log.Error("startup: load config", err)
 		return
 	}
-
-	pgvectorAvailable := false
-	if execPath, err := os.Executable(); err == nil {
-		pgvectorDir := filepath.Join(filepath.Dir(execPath), "resources", "pgvector")
-		if _, statErr := os.Stat(pgvectorDir); statErr == nil {
-			if err := db.InstallExtension(instance.BinariesPath(), pgvectorDir); err != nil {
-				log.Printf("startup: install pgvector extension: %v", err)
-			} else {
-				pgvectorAvailable = true
-			}
-		}
-	}
-
-	pool, err := instance.Pool(ctx)
-	if err != nil {
-		log.Printf("startup: open connection pool: %v", err)
-		if stopErr := instance.Stop(); stopErr != nil {
-			log.Printf("startup: stop embedded postgres after pool failure: %v", stopErr)
-		}
+	if cfg.Database.URL == "" {
+		log.Error("startup: database.url not set", errors.New("config file or CONCLAVE_DATABASE_URL required"))
 		return
 	}
 
-	// pgvector not being installed must degrade only embedding/vector-search features, never
-	// take down core schema/CRUD - skip just that one migration rather than let CREATE EXTENSION
-	// fail and abort the whole migration run (and with it, startup never publishing a.db/a.pool
-	// at all). A later launch with pgvector available applies it normally; Migrate never records
-	// a skipped migration as applied.
-	skip := map[string]bool{}
-	if !pgvectorAvailable {
-		skip[pgvectorMigration] = true
-		log.Printf("startup: pgvector extension not available - skipping %s; embedding/vector-search features stay unavailable until a pgvector-equipped build runs", pgvectorMigration)
+	pool, err := db.Connect(ctx, cfg.Database.URL)
+	if err != nil {
+		log.Error("startup: connect to postgres", err)
+		return
 	}
-	if err := db.Migrate(ctx, pool, skip); err != nil {
-		log.Printf("startup: migrate: %v", err)
+
+	if err := db.EnsureVectorExtension(ctx, pool); err != nil {
+		log.Error("startup: ensure vector extension", err)
 		pool.Close()
-		if stopErr := instance.Stop(); stopErr != nil {
-			log.Printf("startup: stop embedded postgres after migration failure: %v", stopErr)
-		}
+		return
+	}
+
+	if err := db.Migrate(ctx, pool); err != nil {
+		log.Error("startup: migrate", err)
+		pool.Close()
 		return
 	}
 
 	a.mu.Lock()
 	if a.shuttingDown {
-		// Shutdown already ran while we were provisioning; don't publish
-		// an instance nobody will stop.
+		// Shutdown already ran while we were connecting; don't publish a
+		// pool nobody will close.
 		a.mu.Unlock()
 		pool.Close()
-		if stopErr := instance.Stop(); stopErr != nil {
-			log.Printf("startup: stop embedded postgres after late shutdown: %v", stopErr)
-		}
 		return
 	}
-	a.db = instance
 	a.pool = pool
 	a.mu.Unlock()
 }
 
 // Shutdown is called when the app is closing. It releases the connection
-// pool and stops Conclave's own embedded Postgres instance so a later
-// launch can bind the same port again. If Startup is still provisioning,
-// Shutdown marks that it ran so Startup stops what it was starting instead
-// of publishing a now-orphaned instance.
+// pool; Conclave no longer owns a Postgres process to stop (decision 0015).
+// If Startup is still connecting, Shutdown marks that it ran so Startup
+// closes the pool it was about to publish instead of leaking it.
 func (a *App) Shutdown(ctx context.Context) {
 	a.mu.Lock()
 	a.shuttingDown = true
 	pool := a.pool
-	instance := a.db
 	a.mu.Unlock()
 
 	if pool != nil {
 		pool.Close()
-	}
-	if instance != nil {
-		if err := instance.Stop(); err != nil {
-			log.Printf("shutdown: stop embedded postgres: %v", err)
-		}
 	}
 }
 

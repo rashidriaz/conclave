@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: conclave
+    # ponytail: placeholder target - no Go service's HTTP server runs yet
+    # on this branch (orchestrator/API wiring is still blocked, see
+    # CONTEXT.md "Stack ancestry"). Point this at wherever the service
+    # mounting internal/observability.Handler() actually listens.
+    static_configs:
+      - targets: ["host.docker.internal:8080"]

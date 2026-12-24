@@ -11,41 +11,13 @@ import (
 	"conclave/internal/db"
 )
 
-// newTestServer provisions a real embedded Postgres with just the tables
-// tickets CRUD needs (projects, tickets), skipping db.Migrate's pgvector
-// migration entirely - this test has nothing to do with embeddings, so it
-// doesn't need a CI-built pgvector extension to run.
+// newTestServer connects to a scoped native-Postgres test schema (via
+// db.TestPool, decision 0015) already migrated with the real schema, and
+// builds a Server on top of it.
 func newTestServer(t *testing.T) *Server {
 	t.Helper()
-	ctx := context.Background()
 
-	instance, err := db.Start(t.TempDir())
-	if err != nil {
-		t.Fatalf("start embedded postgres: %v", err)
-	}
-	t.Cleanup(func() { instance.Stop() })
-
-	pool, err := instance.Pool(ctx)
-	if err != nil {
-		t.Fatalf("open pool: %v", err)
-	}
-	t.Cleanup(pool.Close)
-
-	if _, err := pool.Exec(ctx, `
-		CREATE TABLE projects (
-			id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-			name       text NOT NULL,
-			created_at timestamptz NOT NULL DEFAULT now()
-		);
-		CREATE TABLE tickets (
-			id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-			project_id uuid NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
-			title      text NOT NULL,
-			status     text NOT NULL DEFAULT 'open',
-			created_at timestamptz NOT NULL DEFAULT now()
-		);`); err != nil {
-		t.Fatalf("create test schema: %v", err)
-	}
+	pool := db.TestPool(t)
 
 	s, err := New(pool)
 	if err != nil {

@@ -503,3 +503,31 @@ the Makefile instead of just reading it: `build-frontend` failed on a fresh chec
 Wails JS bindings - `wails build` generates them internally but a plain `npm run build` doesn't);
 `help`'s target-name regex excluded digits, so `test-e2e` silently never showed up in the
 listing.
+
+## CV-53: review-pr skill ported, resolves decision 0018's rule-set-location question
+
+`.claude/commands/review-pr.md` - cynable-fe's multi-cycle PR-review skill, ported with its
+structural methodology kept (cycle-based review, codebase-context enrichment, confidence
+scoring, cross-cycle dedup, re-review mode) and every piece of repo-specific guidance rewritten
+against this repo's actual current state (not assumed): `CLAUDE.local.md`/`CONTEXT.md`/
+`docs/backend/README.md`/`frontend/docs/README.md`/`docs/decisions/*` stand in for
+`docs/agents/*`; Cycle 2 targets this repo's real threat model (writeback single-choke-point,
+loopback-only API, HITL gate, CLI-subprocess safety) instead of a Next.js/Prisma auth-wrapper
+model that doesn't apply here. Confirmed via `frontend/package.json` (no router, no
+data-fetching library yet) and the actual `frontend/src` tree (`screens/`+`components/`, not yet
+`features/`) before writing those sections, so the ported skill doesn't carry forward a wrong
+assumption either direction.
+
+This resolves decision 0018's second open question - "where do per-module/per-language rule
+sets actually live" - for the PR-review use case: `CLAUDE.local.md` itself, cited directly, not
+a new `docs/review-rules/` tree. Recorded here rather than as its own decision entry since it
+isn't a new architectural choice, just this question's resolution - matching how 0022/0023
+closed out 0018's other open questions.
+
+Self-tested against its own PR (#112, pure-addition diff, no code behavior change) before
+merging: Cycle 1 correctly flagged that this same commit didn't log the above anywhere (fixed
+by adding this entry) and separately noted an ambiguity worth a follow-up - addition 3's
+200-300 line file cap doesn't say whether it's meant for source files only or also long-form
+skill/instruction documents (this file is 843 lines; `CLAUDE.local.md` itself is 884). Not fixed
+here - flagging it is enough for a first real-world run; a scope clarification in
+`CLAUDE.local.md` addition 3 is a small follow-up, not blocking.

@@ -6,11 +6,11 @@ import {Greet} from "../wailsjs/go/app/App";
 function App() {
     const [resultText, setResultText] = useState("Please enter your name below 👇");
     const [name, setName] = useState('');
-    const updateName = (e: ChangeEvent<HTMLInputElement>) => setName(e.target.value);
-    const updateResultText = (result: string) => setResultText(result);
+    const updateName = (e: ChangeEvent<HTMLInputElement>) => { setName(e.target.value); };
+    const updateResultText = (result: string) => { setResultText(result); };
 
     function greet() {
-        Greet(name).then(updateResultText);
+        void Greet(name).then(updateResultText);
     }
 
     return (

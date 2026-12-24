@@ -12,16 +12,9 @@ import (
 //go:embed migrations/*.sql
 var migrationFiles embed.FS
 
-// Migrate applies every migration under migrations/ that is not named in skip and has not yet
-// been recorded in schema_migrations, in filename order. skip may be nil.
-//
-// A migration named in skip is left unapplied and unrecorded - not a failure, just deferred -
-// so a later run with its prerequisite available (pgvector, say) picks it up normally. This
-// exists so a migration whose prerequisite isn't present on this build/launch (an extension
-// that failed to install) can be left out without aborting every migration after it: one
-// transactional migration run previously meant one missing optional dependency took down the
-// whole schema, including core tables nothing optional depends on.
-func Migrate(ctx context.Context, pool *pgxpool.Pool, skip map[string]bool) error {
+// Migrate applies every migration under migrations/ that has not yet been
+// recorded in schema_migrations, in filename order.
+func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	if _, err := pool.Exec(ctx, `
 		CREATE TABLE IF NOT EXISTS schema_migrations (
 			version    text PRIMARY KEY,
@@ -41,10 +34,6 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool, skip map[string]bool) erro
 	sort.Strings(names)
 
 	for _, name := range names {
-		if skip[name] {
-			continue
-		}
-
 		var applied bool
 		if err := pool.QueryRow(ctx,
 			`SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version = $1)`,

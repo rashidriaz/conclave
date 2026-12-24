@@ -1,0 +1,26 @@
+{
+  "title": "Conclave overview",
+  "uid": "conclave-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "title": "Goroutines",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "conclave_goroutines", "datasource": { "type": "prometheus", "uid": "Prometheus" } }]
+    },
+    {
+      "title": "Heap allocated (bytes)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "conclave_heap_alloc_bytes", "datasource": { "type": "prometheus", "uid": "Prometheus" } }]
+    },
+    {
+      "title": "HTTP requests by status",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "targets": [{ "expr": "sum by (status) (rate(conclave_http_requests_total[1m]))", "datasource": { "type": "prometheus", "uid": "Prometheus" } }]
+    }
+  ]
+}

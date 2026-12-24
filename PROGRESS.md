@@ -138,7 +138,8 @@ branches reused. Table collapsed to match.
 | F8 | Screen: Orchestration (CV-30) | PR #84 | open |
 | F9 | Screens: Run Detail + Sub-task Detail (CV-31) | PR #94 | open |
 | F10 | Screen: Roles (CV-32) | PR #97 | open |
-| F11+ | Remaining screen-porting tickets (CV-33 through CV-35) | — | not started |
+| F11 | Screen: Secrets (CV-33) | PR #98 | open |
+| F12+ | Remaining screen-porting tickets (CV-34 through CV-35) | — | not started |
 
 Stack order: #73 (CV-10) -> #74 (CV-24) -> #75 (CV-25) -> #76 (CV-26) -> #77
 (CV-27) -> #78 (CV-28) -> #79 (CV-29), each based on the previous. Going

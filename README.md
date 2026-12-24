@@ -14,11 +14,11 @@ A Go + [Wails v2](https://wails.io) desktop app. Every subsystem below is a plai
 under `internal/`, talking to one embedded Postgres instance — no external services to run or
 configure for the baseline experience.
 
-- **Embedded Postgres + pgvector** (`internal/db`) — a self-contained Postgres instance per
-  install (no system Postgres, no shared state between installs), with pgvector built in CI
-  per-OS and installed into the instance's own extension directory (decisions 0004-0011).
-  Schema migrations are plain `.sql` files applied in order, tracked in a `schema_migrations`
-  table.
+- **Native Postgres + pgvector** (`internal/db`) — a required, externally-provisioned Postgres
+  17+ with `pgvector` installed via the platform's own packages (decision 0015, superseding the
+  former embedded-Postgres approach of decisions 0004/0008-0011). `db.Connect` version-checks
+  the server; `db.EnsureVectorExtension` creates the extension if missing. Schema migrations are
+  plain `.sql` files applied in order, tracked in a `schema_migrations` table.
 - **CLI subprocess orchestration** (Phase 2/3, not yet on this branch — see "Current status")
   — drives the `claude` and `codex` CLIs as subprocesses, one config dir per account for
   isolation, streaming their output rather than shelling out and waiting.
@@ -48,8 +48,24 @@ configure for the baseline experience.
   at a run's terminal state, tar/gzip archiving of bulky file artifacts past that TTL, lazy
   decompress-on-reopen, and a crash-recovery sweep for an archive/restore that didn't finish.
 - **Observability** (`internal/metrics`) — token/cost recording per run and provider, with
-  spike/peak-off-peak/downtime/resource-use aggregation entirely in Postgres + Go
-  (VictoriaMetrics/Grafana stays optional/additive, not a day-one dependency, per Issue #11).
+  spike/peak-off-peak/downtime/resource-use aggregation entirely in Postgres + Go; CV-42 adds
+  Grafana + Loki + Prometheus as docker-compose services alongside this.
+- **Typed configuration** (`internal/config`) — a `Config` struct per module (starting with
+  `Database`), loaded from a YAML file with environment-variable override. No service reads a
+  raw env var for config directly.
+- **Structured logging** (`internal/clog`) — `log/slog` wrapped to force JSON output, attach
+  `service`/`correlation_id` fields, and enforce level discipline (Error = needs human
+  action/work lost, Warning = degraded but self-healing, Info = meaningful state transition,
+  Debug = dev diagnostics). `Error` always carries a structured error and a stack trace.
+- **Business error mapping** (`internal/cerrors`) — named `BusinessError` types with codes,
+  mapped to HTTP responses by the single `WriteHTTP` function; a known business condition never
+  surfaces as a generic 500.
+- **HTTP middleware stack** (`internal/middleware`) — applied in this fixed order, outermost
+  first: **Recovery** (catches a panic anywhere inside, including the middleware below it) →
+  **CorrelationID** (reuses an incoming `X-Correlation-ID` header or generates one) →
+  **Logging** (method, path, status, duration, tagged with that correlation ID). `Chain` applies
+  all three. This order is deliberate — Recovery must wrap everything so it also catches a panic
+  raised by CorrelationID or Logging themselves, not just the final handler.
 
 Full rationale for each architectural choice lives in `docs/decisions/` (one numbered ADR per
 decision); current build status and the active PR stack live in [PROGRESS.md](PROGRESS.md), with

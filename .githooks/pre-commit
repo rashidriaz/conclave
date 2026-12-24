@@ -92,3 +92,30 @@ if [ -n "$STAGED_FRONT" ] && [ -f "$ROOT/frontend/package.json" ]; then
     }
   fi
 fi
+
+# Decision 0018/0023's repo-review check: does this commit contradict,
+# reverse, or silently drift from a decision already on record in
+# docs/decisions/, without a new decision entry? Runs last (most
+# expensive leg - an LLM call, bounded at 3 minutes) and, like every
+# other leg here, skips itself honestly when its toolchain is absent
+# rather than failing the commit for the wrong reason.
+REVIEW_CLI="${CONCLAVE_REVIEW_CLI:-codex}"
+if command -v go >/dev/null 2>&1; then
+  if command -v "$REVIEW_CLI" >/dev/null 2>&1; then
+    REVIEW_STATUS=0
+    (cd "$ROOT" && go run ./cmd/reporeview -cli "$REVIEW_CLI") || REVIEW_STATUS=$?
+    STAGE_ERR=$(mktemp)
+    if ! git add "$ROOT/.conclave-review" 2>"$STAGE_ERR"; then
+      echo "pre-commit: could not re-stage .conclave-review/ ($(cat "$STAGE_ERR")) - this run's report will not be part of this commit" >&2
+    fi
+    rm -f "$STAGE_ERR"
+    if [ "$REVIEW_STATUS" -ne 0 ]; then
+      echo "pre-commit: reporeview found an undismissed finding against docs/decisions/ - see the report path above" >&2
+      exit 1
+    fi
+  else
+    echo "pre-commit: '$REVIEW_CLI' not found on PATH - skipping the decision-contradiction review (optional, set CONCLAVE_REVIEW_CLI to pick another CLI)" >&2
+  fi
+else
+  echo "pre-commit: go not found on PATH - skipping the decision-contradiction review" >&2
+fi

@@ -18,6 +18,7 @@ faster-to-skim index onto it. `pkg/` covers shared packages every module can use
 - [writeback](writeback/README.md) - orchestrator-only Jira/Azure DevOps write-back
 - [provision](provision/README.md) - CLI + native Postgres installer checks
 - [lifecycle](lifecycle/README.md) - project/ticket TTL + archiving
+- [reporeview](reporeview/README.md) - pre-commit decision-contradiction check
 - [metrics](metrics/README.md) - token/cost + usage aggregation
 
 Shared packages (`pkg/`):

@@ -30,6 +30,7 @@ export interface PullRequest {
   claimed: string;
   hasDetail: boolean;
   githubUrl: string;
+  ticket: string;
 }
 
 export interface PRReviewsScreenProps {
@@ -55,8 +56,8 @@ export function PRReviewsScreen({ prs, onOpenDetail }: PRReviewsScreenProps) {
       <div>
         <h1 className="pr-reviews__title">PR Reviews</h1>
         <div className="pr-reviews__subtitle">
-          Incoming pull requests under the cross-agent review council — Claude reviews Codex's
-          work, Codex reviews Claude's
+          Incoming pull requests under the cross-agent review council — Claude reviews Codex's work,
+          Codex reviews Claude's
         </div>
       </div>
 

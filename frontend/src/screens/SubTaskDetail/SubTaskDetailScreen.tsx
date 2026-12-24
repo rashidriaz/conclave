@@ -26,6 +26,7 @@ export interface ActivityEvent {
 
 export interface SubTaskDetailScreenProps {
   subTaskKey: string;
+  ticketKey: string;
   initialTitle: string;
   initialDescription: string;
   satisfies: string;
@@ -38,6 +39,7 @@ export interface SubTaskDetailScreenProps {
 
 export function SubTaskDetailScreen({
   subTaskKey,
+  ticketKey,
   initialTitle,
   initialDescription,
   satisfies,
@@ -58,7 +60,7 @@ export function SubTaskDetailScreen({
       <div className="subtask-detail__breadcrumb">
         {onBack && (
           <button type="button" className="subtask-detail__back" onClick={onBack}>
-            ← {satisfies} sub-tasks
+            ← {ticketKey} sub-tasks
           </button>
         )}
         <div className="subtask-detail__heading">

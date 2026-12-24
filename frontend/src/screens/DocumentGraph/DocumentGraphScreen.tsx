@@ -76,6 +76,7 @@ export interface DocumentGraphScreenProps {
   taskLinks: string[];
   activity: ActivityEvent[];
   onBack?: () => void;
+  onOpenSubTask?: (task: SubTask) => void;
 }
 
 export function DocumentGraphScreen({
@@ -92,6 +93,7 @@ export function DocumentGraphScreen({
   taskLinks,
   activity,
   onBack,
+  onOpenSubTask,
 }: DocumentGraphScreenProps) {
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [chatFilter, setChatFilter] = useState("all");
@@ -192,7 +194,19 @@ export function DocumentGraphScreen({
                       </button>
                     </TableCell>
                     <TableCell className={isDone ? "doc-graph__task-done" : ""}>
-                      {task.name}
+                      {onOpenSubTask ? (
+                        <button
+                          type="button"
+                          className="doc-graph__task-link"
+                          onClick={() => {
+                            onOpenSubTask(task);
+                          }}
+                        >
+                          {task.name}
+                        </button>
+                      ) : (
+                        task.name
+                      )}
                     </TableCell>
                     <TableCell className="doc-graph__mono">{task.worktree}</TableCell>
                     <TableCell>

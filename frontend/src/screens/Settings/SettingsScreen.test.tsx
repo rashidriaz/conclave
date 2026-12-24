@@ -5,14 +5,23 @@ import { SettingsScreen, type ClaudeAccount, type SettingsSection } from "./Sett
 
 const ACCOUNTS: ClaudeAccount[] = [
   { label: "console-key-1 (primary)", auth: "Console API key · sk-ant-…a91f", status: "idle" },
-  { label: "claude-1", auth: "OAuth · CLAUDE_CONFIG_DIR=~/.claude-profiles/claude-1", status: "idle" },
+  {
+    label: "claude-1",
+    auth: "OAuth · CLAUDE_CONFIG_DIR=~/.claude-profiles/claude-1",
+    status: "idle",
+  },
 ];
 
 const SECTIONS: SettingsSection[] = [
   {
     title: "Agents",
     fields: [
-      { kind: "input", label: "Claude Code CLI path", hint: "binary path", defaultValue: "/usr/local/bin/claude" },
+      {
+        kind: "input",
+        label: "Claude Code CLI path",
+        hint: "binary path",
+        defaultValue: "/usr/local/bin/claude",
+      },
       {
         kind: "fixed",
         label: "Opposite-provider review",
@@ -23,8 +32,20 @@ const SECTIONS: SettingsSection[] = [
   {
     title: "Local RAG",
     fields: [
-      { kind: "toggle", id: "ragEnabled", label: "Enable pgvector retrieval", hint: "context search", defaultOn: true },
-      { kind: "select", label: "Embedding model", hint: "used to index documents", defaultValue: "text-embedding-3-large", options: ["text-embedding-3-large", "text-embedding-3-small"] },
+      {
+        kind: "toggle",
+        id: "ragEnabled",
+        label: "Enable pgvector retrieval",
+        hint: "context search",
+        defaultOn: true,
+      },
+      {
+        kind: "select",
+        label: "Embedding model",
+        hint: "used to index documents",
+        defaultValue: "text-embedding-3-large",
+        options: ["text-embedding-3-large", "text-embedding-3-small"],
+      },
     ],
   },
 ];
@@ -57,7 +78,9 @@ describe("SettingsScreen", () => {
 
   it("disables the pool toggle once the primary console key is disconnected", async () => {
     renderScreen();
-    await userEvent.click(screen.getByRole("button", { name: "Disconnect console-key-1 (primary)" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Disconnect console-key-1 (primary)" }),
+    );
     expect(screen.getByRole("button", { name: "Distribute runs across the pool" })).toBeDisabled();
     expect(screen.getByText(/no Console API key connected/)).toBeInTheDocument();
   });

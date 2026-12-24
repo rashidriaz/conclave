@@ -11,6 +11,12 @@ rewrites the other's entries.
 
 ## Backend
 
+- CV-40 — business error mapping (`internal/cerrors`): named `BusinessError` type with codes
+  (`not_found`, `invalid_input`, `conflict`, `unauthorized`, `forbidden`), constructors
+  (`NotFound`/`InvalidInput`/`Conflict`/`Unauthorized`/`Forbidden`/`Wrap`), and `WriteHTTP` - the
+  single layer mapping them to HTTP status + JSON body. Any error that isn't a `*BusinessError`
+  (an unexpected internal failure) still gets a generic 500 with no detail leaked; a known
+  business condition never does.
 - CV-39 — structured logging (`internal/clog`): `log/slog` wrapped to force JSON output, attach
   `service`/`correlation_id` fields, and enforce level discipline (Error/Warning/Info/Debug).
   `Error` always requires a structured `error` value and captures a stack trace via

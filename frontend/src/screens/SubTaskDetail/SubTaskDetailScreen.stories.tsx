@@ -7,6 +7,7 @@ const meta = {
   tags: ["autodocs"],
   args: {
     subTaskKey: "CNV-104-1",
+    ticketKey: "CNV-104",
     initialTitle: "Worktree spawner for per-task forks",
     initialDescription:
       "Fork an isolated git worktree per sub-task from the ticket branch cnv-104, wire the billion-context payload in by reference, and log the fork path before wiring starts so a crash mid-wiring leaves a recoverable, not orphaned, worktree.",

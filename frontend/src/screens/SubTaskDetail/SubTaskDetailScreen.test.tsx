@@ -7,6 +7,7 @@ function renderScreen(onBack?: () => void, onViewRun?: () => void) {
   return render(
     <SubTaskDetailScreen
       subTaskKey="CNV-104-1"
+      ticketKey="CNV-104"
       initialTitle="Worktree spawner for per-task forks"
       initialDescription="Fork an isolated git worktree per sub-task."
       satisfies="FR9 — spawn must fork a worktree per task"
@@ -22,7 +23,9 @@ function renderScreen(onBack?: () => void, onViewRun?: () => void) {
 describe("SubTaskDetailScreen", () => {
   it("renders the editable title with its initial value", () => {
     renderScreen();
-    expect(screen.getByLabelText("Sub-task title")).toHaveValue("Worktree spawner for per-task forks");
+    expect(screen.getByLabelText("Sub-task title")).toHaveValue(
+      "Worktree spawner for per-task forks",
+    );
   });
 
   it("lets the title be edited", async () => {
@@ -43,14 +46,20 @@ describe("SubTaskDetailScreen", () => {
 
   it("marks In review as the initial active status", () => {
     renderScreen();
-    expect(screen.getByRole("button", { name: "In review" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "In review" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   it("switches the active status when another is clicked", async () => {
     renderScreen();
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(screen.getByRole("button", { name: "Done" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "In review" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "In review" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
   });
 
   it("defaults the assignee to Claude and switches to Codex", async () => {

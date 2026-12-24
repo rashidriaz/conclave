@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { PRDetailScreen, type DiffFile, type ReviewComment, type CheckItem } from "./PRDetailScreen";
+import {
+  PRDetailScreen,
+  type DiffFile,
+  type ReviewComment,
+  type CheckItem,
+} from "./PRDetailScreen";
 
 const FILES: DiffFile[] = [
   {
@@ -16,7 +21,11 @@ const FILES: DiffFile[] = [
 ];
 
 const COMMENTS: ReviewComment[] = [
-  { who: "Codex", file: "worktree_spawner.go:48", text: "Fork happens before the context payload is wired." },
+  {
+    who: "Codex",
+    file: "worktree_spawner.go:48",
+    text: "Fork happens before the context payload is wired.",
+  },
 ];
 
 const CHANGES_COMMENT: ReviewComment = {
@@ -26,7 +35,11 @@ const CHANGES_COMMENT: ReviewComment = {
 };
 
 const CHECKS: CheckItem[] = [
-  { text: "worktree_spawner_test.go — fork creates isolated worktree", passed: true, time: "6m ago" },
+  {
+    text: "worktree_spawner_test.go — fork creates isolated worktree",
+    passed: true,
+    time: "6m ago",
+  },
 ];
 
 function renderScreen(
@@ -79,7 +92,9 @@ describe("PRDetailScreen", () => {
   it("switches to the Review thread tab", async () => {
     renderScreen();
     await userEvent.click(screen.getByRole("tab", { name: "Review thread" }));
-    expect(screen.getByText("Fork happens before the context payload is wired.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Fork happens before the context payload is wired."),
+    ).toBeInTheDocument();
   });
 
   it("switches to the Checks tab", async () => {

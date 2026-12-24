@@ -1,0 +1,75 @@
+/* Centralized theme tokens. Every component reads these custom properties -
+   never a hardcoded color/spacing value. Light tokens are the :root default;
+   dark tokens override under [data-theme="dark"] and, for the "system"
+   mode (no data-theme attribute set), under prefers-color-scheme. */
+
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f6f7f9;
+  --color-border: #d9dce1;
+  --color-text: #15181d;
+  --color-text-muted: #5b6270;
+  --color-primary: #2563eb;
+  --color-primary-contrast: #ffffff;
+  --color-danger: #dc2626;
+  --color-danger-contrast: #ffffff;
+  --color-success: #16a34a;
+  --color-success-contrast: #ffffff;
+  --color-focus-ring: #2563eb;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Consolas", monospace;
+  --font-size-sm: 0.8125rem;
+  --font-size-md: 0.9375rem;
+  --font-size-lg: 1.125rem;
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0f1115;
+  --color-surface: #171a20;
+  --color-border: #2b2f38;
+  --color-text: #e6e8eb;
+  --color-text-muted: #9aa1ad;
+  --color-primary: #5b8def;
+  --color-primary-contrast: #0f1115;
+  --color-danger: #f87171;
+  --color-danger-contrast: #0f1115;
+  --color-success: #4ade80;
+  --color-success-contrast: #0f1115;
+  --color-focus-ring: #5b8def;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    --color-bg: #0f1115;
+    --color-surface: #171a20;
+    --color-border: #2b2f38;
+    --color-text: #e6e8eb;
+    --color-text-muted: #9aa1ad;
+    --color-primary: #5b8def;
+    --color-primary-contrast: #0f1115;
+    --color-danger: #f87171;
+    --color-danger-contrast: #0f1115;
+    --color-success: #4ade80;
+    --color-success-contrast: #0f1115;
+    --color-focus-ring: #5b8def;
+  }
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+}

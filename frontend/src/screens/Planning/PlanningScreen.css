@@ -1,0 +1,270 @@
+.planning-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100%;
+  min-height: 0;
+}
+
+.planning-screen__breadcrumb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.planning-screen__back {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  padding: 0;
+}
+
+.planning-screen__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.planning-screen__key {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.planning-screen__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.planning-screen__body {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: var(--space-4);
+  flex: 1;
+  min-height: 0;
+}
+
+.planning-screen__left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.planning-screen__jira-card,
+.planning-screen__chat {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.planning-screen__jira-card {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.planning-screen__label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.planning-screen__summary {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.planning-screen__criteria {
+  margin: 0;
+  padding-left: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.planning-screen__jira-link {
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-1);
+}
+
+.planning-screen__subtasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.planning-screen__subtasks-title {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.planning-screen__subtasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.planning-screen__subtask {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.planning-screen__checkbox {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  flex: 0 0 auto;
+}
+
+.planning-screen__propose {
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+/* .planning-screen__approve now renders via the shared Button (variant="primary");
+   only the layout-specific margin stays here. */
+.planning-screen__approve {
+  margin-top: var(--space-1);
+}
+
+.planning-screen__chat {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.planning-screen__chat-header {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.planning-screen__chat-agent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.planning-screen__agent-picker {
+  display: flex;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 2px;
+}
+
+.planning-screen__agent-pick {
+  background: transparent;
+  color: var(--color-text-muted);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.planning-screen__agent-pick--active {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+.planning-screen__messages {
+  flex: 1;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow-y: auto;
+}
+
+.planning-screen__message {
+  display: flex;
+}
+
+.planning-screen__message--user {
+  justify-content: flex-end;
+}
+
+.planning-screen__message--agent {
+  justify-content: flex-start;
+}
+
+.planning-screen__bubble {
+  max-width: 420px;
+  border-radius: var(--radius-lg);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.planning-screen__message--user .planning-screen__bubble {
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+.planning-screen__composer {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.planning-screen__composer-caption {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.planning-screen__composer-row {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.planning-screen__composer-input {
+  flex: 1;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  padding: var(--space-2) var(--space-3);
+}
+
+.planning-screen__composer-input:disabled {
+  opacity: 0.5;
+}
+
+/* .planning-screen__composer-send now renders via the shared Button (variant="primary");
+   its disabled look comes from Button's own :disabled rule. */

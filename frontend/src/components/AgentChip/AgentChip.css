@@ -1,0 +1,39 @@
+.agent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+}
+
+.agent-chip__name {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.agent-chip__status {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--color-border);
+}
+
+.agent-chip__status--idle {
+  color: var(--color-text-muted);
+}
+
+.agent-chip__status--working {
+  color: var(--color-primary);
+}
+
+.agent-chip__status--done {
+  color: var(--color-success);
+}
+
+.agent-chip__status--blocked {
+  color: var(--color-danger);
+}

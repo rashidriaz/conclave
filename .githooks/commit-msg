@@ -1,7 +1,7 @@
 #!/bin/sh
-# commit-msg: enforce Conventional Commits with a #<issue> tag. See
-# docs/branch-and-commit-conventions.md. release/* and hotfix/* branches are
-# exempt from the scope and #<issue> rules.
+# commit-msg: enforce Conventional Commits with a CV-<id> (or legacy
+# #<issue>) tag. See docs/branch-and-commit-conventions.md. release/* and
+# hotfix/* branches are exempt from the scope and ticket-tag rules.
 set -e
 ROOT="$(git rev-parse --show-toplevel)"
 MSG_FILE="$1"
@@ -17,10 +17,17 @@ on_exempt_branch() {
 HEADER=$(head -n1 "$MSG_FILE")
 FULL_MSG=$(grep -v '^#' "$MSG_FILE" || true)
 
-if printf '%s' "$HEADER" | grep -qE "^(feat|fix)(\([^)]*\))?!?: " && ! printf '%s' "$HEADER" | grep -qE '#[0-9]+'; then
-  ISSUE=$(printf '%s' "$BRANCH" | grep -oE '^[a-z]+/[0-9]+' | grep -oE '[0-9]+$' || true)
-  if [ -n "$ISSUE" ]; then
-    NEW_HEADER=$(printf '%s' "$HEADER" | sed -E "s/^([a-z]+(\([^)]*\))?!?: )/\\1#$ISSUE /")
+if printf '%s' "$HEADER" | grep -qE "^(feat|fix)(\([^)]*\))?!?: " && ! printf '%s' "$HEADER" | grep -qE 'CV-[0-9]+|#[0-9]+'; then
+  TICKET_TAG=""
+  CV_ID=$(printf '%s' "$BRANCH" | grep -oE '^[a-z]+/CV-[0-9]+' | grep -oE 'CV-[0-9]+$' || true)
+  if [ -n "$CV_ID" ]; then
+    TICKET_TAG="$CV_ID"
+  else
+    LEGACY_ID=$(printf '%s' "$BRANCH" | grep -oE '^[a-z]+/[0-9]+' | grep -oE '[0-9]+$' || true)
+    [ -n "$LEGACY_ID" ] && TICKET_TAG="#$LEGACY_ID"
+  fi
+  if [ -n "$TICKET_TAG" ]; then
+    NEW_HEADER=$(printf '%s' "$HEADER" | sed -E "s/^([a-z]+(\([^)]*\))?!?: )/\\1$TICKET_TAG /")
     { printf '%s\n' "$NEW_HEADER"; tail -n +2 "$MSG_FILE"; } > "$MSG_FILE.tmp" && mv "$MSG_FILE.tmp" "$MSG_FILE"
     HEADER="$NEW_HEADER"
   fi
@@ -33,17 +40,19 @@ fail() {
 
 Commit message must follow Conventional Commits:  <type>[(<scope>)][!]: <subject>
 
-  feat(git): #6 add worktree sync                 -> minor version bump
-  fix(api): #4 close the SSE stream on shutdown    -> patch version bump
+  feat(git): CV-11 add worktree sync               -> minor version bump
+  fix(api): CV-9 close the SSE stream on shutdown  -> patch version bump
   chore(ci): tidy imports                          -> no bump
 
 Types: $(printf '%s' "$ALLOWED_TYPES_RE" | tr '|' ' ')
 
-feat/fix subjects must carry a #<issue> tag - inserted automatically from a
-<type>/<issue>-<slug> branch name; add it by hand on any other branch.
+feat/fix subjects must carry a CV-<id> tag (the Notion Tickets database's
+ticket id) - inserted automatically from a <type>/CV-<id>-<slug> branch
+name; add it by hand on any other branch. A legacy <type>/<issue>-<slug>
+branch from before the Notion switch still auto-tags with #<issue>.
 Scope, if given, must be one of: $(printf '%s' "$KNOWN_SCOPES_RE" | sed -E 's/\^\(|\)\$//g; s/\|/ /g')
 
-On a release/* or hotfix/* branch, the scope and #<issue> rules don't apply.
+On a release/* or hotfix/* branch, the scope and ticket-tag rules don't apply.
 EOF
   exit 1
 }
@@ -63,8 +72,8 @@ fi
 
 TYPE=$(printf '%s' "$HEADER" | grep -oE '^[a-z]+')
 if { [ "$TYPE" = "feat" ] || [ "$TYPE" = "fix" ]; } && ! on_exempt_branch; then
-  if ! printf '%s' "$HEADER" | grep -qE '#[0-9]+'; then
-    fail "a feat/fix subject must carry a #<issue> tag"
+  if ! printf '%s' "$HEADER" | grep -qE 'CV-[0-9]+|#[0-9]+'; then
+    fail "a feat/fix subject must carry a CV-<id> tag"
   fi
 fi
 

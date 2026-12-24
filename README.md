@@ -48,8 +48,13 @@ configure for the baseline experience.
   at a run's terminal state, tar/gzip archiving of bulky file artifacts past that TTL, lazy
   decompress-on-reopen, and a crash-recovery sweep for an archive/restore that didn't finish.
 - **Observability** (`internal/metrics`) — token/cost recording per run and provider, with
-  spike/peak-off-peak/downtime/resource-use aggregation entirely in Postgres + Go; CV-42 adds
-  Grafana + Loki + Prometheus as docker-compose services alongside this.
+  spike/peak-off-peak/downtime/resource-use aggregation entirely in Postgres + Go.
+- **Metrics + log shipping infra** (`internal/observability`, `deploy/observability/`) — a
+  hand-rolled `/metrics` Prometheus-text endpoint (process gauges, request counts/latency via
+  `internal/middleware.Metrics`), plus a `docker compose -f deploy/observability/docker-compose.yml up`
+  stack: Prometheus scrapes it, Promtail ships every container's structured JSON logs
+  (`internal/clog`) to Loki straight off Docker's own log driver, Grafana visualizes both.
+  Additive - Conclave's baseline experience never depends on this stack running.
 - **Typed configuration** (`internal/config`) — a `Config` struct per module (starting with
   `Database`), loaded from a YAML file with environment-variable override. No service reads a
   raw env var for config directly.

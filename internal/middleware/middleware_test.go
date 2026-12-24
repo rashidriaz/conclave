@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"conclave/internal/clog"
+	"conclave/internal/observability"
 )
 
 func decodeLines(t *testing.T, buf *bytes.Buffer) []map[string]any {
@@ -103,6 +104,21 @@ func TestLoggingRecordsMethodPathStatusDuration(t *testing.T) {
 	}
 }
 
+func TestMetricsRecordsRequestIntoRegistry(t *testing.T) {
+	reg := observability.NewRegistry()
+	handler := Metrics(reg, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusTeapot)
+	}))
+
+	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/brew", nil))
+
+	rec := httptest.NewRecorder()
+	reg.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	if !bytes.Contains(rec.Body.Bytes(), []byte(`method="GET",path="/brew",status="418"`)) {
+		t.Fatalf("expected a recorded GET /brew 418 request, got:\n%s", rec.Body.String())
+	}
+}
+
 func TestChainSetsCorrelationIDEvenWhenHandlerPanics(t *testing.T) {
 	var buf bytes.Buffer
 	log := clog.New(&buf, "test")
@@ -133,5 +149,49 @@ func TestChainLogsRequestOnSuccess(t *testing.T) {
 	recs := decodeLines(t, &buf)
 	if len(recs) != 1 || recs[0]["path"] != "/health" || recs[0]["correlation_id"] == "" {
 		t.Fatalf("log records = %+v, want one request-log record with a correlation_id", recs)
+	}
+}
+
+func TestNormalizeMetricsPathReplacesUUIDAndNumericSegments(t *testing.T) {
+	cases := map[string]string{
+		"/tickets/3fa85f64-5717-4562-b3fc-2c963f66afa6":           "/tickets/:id",
+		"/tickets/3fa85f64-5717-4562-b3fc-2c963f66afa6/sub-tasks": "/tickets/:id/sub-tasks",
+		"/runs/42/status": "/runs/:id/status",
+		"/health":         "/health",
+		"/":               "/",
+	}
+	for in, want := range cases {
+		if got := normalizeMetricsPath(in); got != want {
+			t.Errorf("normalizeMetricsPath(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestMetricsCollapsesDistinctResourceIDsIntoOneSeries(t *testing.T) {
+	reg := observability.NewRegistry()
+	handler := Metrics(reg, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+
+	ids := []string{
+		"3fa85f64-5717-4562-b3fc-2c963f66afa6",
+		"7c9e6679-7425-40de-944b-e07fc1f90ae7",
+		"a1b2c3d4-e5f6-4789-a123-456789abcdef",
+	}
+	for _, id := range ids {
+		handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/tickets/"+id, nil))
+	}
+
+	rec := httptest.NewRecorder()
+	reg.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	body := rec.Body.String()
+
+	if !bytes.Contains([]byte(body), []byte(`conclave_http_requests_total{method="GET",path="/tickets/:id",status="200"} 3`)) {
+		t.Fatalf("expected the 3 distinct ticket ids to collapse into one series with count 3, got:\n%s", body)
+	}
+	for _, id := range ids {
+		if bytes.Contains([]byte(body), []byte(id)) {
+			t.Fatalf("raw ticket id %q leaked into a metric label - would grow one series per id, got:\n%s", id, body)
+		}
 	}
 }

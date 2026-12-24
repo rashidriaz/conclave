@@ -1,0 +1,14 @@
+{
+  "runAt": "2026-12-24T08:03:54.5462918Z",
+  "commitSubject": "staged changes",
+  "findings": [
+    {
+      "ID": "b552f957c43de9d8",
+      "File": ".githooks/pre-commit",
+      "DecisionDoc": "0024-reporeview-precommit-wiring.md",
+      "Section": "Decision",
+      "Description": "The hook suppresses git add failures, so a passing review can allow the commit to proceed without staging its report, despite the decision requiring restaging after every run.",
+      "dismissed": false
+    }
+  ]
+}

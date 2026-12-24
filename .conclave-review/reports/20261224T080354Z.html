@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Repo-review: staged changes</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 72ch; margin: 2rem auto; color: #1a1a1a; }
+h1 { font-size: 1.1rem; }
+.finding { border-left: 3px solid #c0392b; padding: 0.5rem 1rem; margin: 1rem 0; background: #fdf3f2; }
+.finding.dismissed { border-left-color: #999; background: #f4f4f4; opacity: 0.7; }
+.meta { color: #666; font-size: 0.85rem; }
+.clean { color: #1e7e34; }
+</style>
+</head>
+<body>
+<h1>Repo review — staged changes</h1>
+<p class="meta">Run at 2026-12-24 08:03:54.5462918 &#43;0000 UTC</p>
+
+
+<div class="finding">
+  <strong>0024-reporeview-precommit-wiring.md — Decision</strong>
+  <p>The hook suppresses git add failures, so a passing review can allow the commit to proceed without staging its report, despite the decision requiring restaging after every run.</p>
+  <p class="meta">File: .githooks/pre-commit · Finding id: b552f957c43de9d8</p>
+</div>
+
+
+</body>
+</html>

@@ -71,7 +71,11 @@ func (c CLIReviewer) workDir() string {
 // contradiction as a JSON array. A model that finds nothing returns an
 // empty array, not prose - the prompt requires this so output parses
 // unattended, the same requirement the Codex-review-loop skill places on
-// its own verdict line.
+// its own verdict line. The prompt is piped to the CLI over stdin ("-"),
+// never passed as a trailing argv argument: a real diff plus five decision
+// chunks routinely exceeds Windows' ~8191-char CreateProcess command-line
+// limit, which failed with "The command line is too long" the first time
+// this ran for real against a non-trivial commit.
 func (c CLIReviewer) Review(ctx context.Context, diff string, candidates []Scored) ([]Finding, error) {
 	if strings.TrimSpace(diff) == "" || len(candidates) == 0 {
 		return nil, nil
@@ -90,8 +94,9 @@ func (c CLIReviewer) Review(ctx context.Context, diff string, candidates []Score
 	outFile.Close()
 	defer os.Remove(outPath)
 
-	cmd := exec.CommandContext(ctx, c.command(), "exec", "--skip-git-repo-check", "-s", "read-only", "-o", outPath, prompt)
+	cmd := exec.CommandContext(ctx, c.command(), "exec", "--skip-git-repo-check", "-s", "read-only", "-o", outPath, "-")
 	cmd.Dir = c.workDir()
+	cmd.Stdin = strings.NewReader(prompt)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {

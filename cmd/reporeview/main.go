@@ -1,8 +1,8 @@
 // Command reporeview is decision 0018's pre-commit-blocking entry point:
 // reviews the currently staged diff against docs/decisions/ and exits
 // non-zero if it finds an undismissed contradiction. Invoked by
-// .githooks/pre-commit (see that file's own CV-46 step) - see this
-// package's own README for why that wiring isn't in this PR yet.
+// .githooks/pre-commit as its last (most expensive) leg - see
+// docs/backend/reporeview/README.md for the full design and wiring.
 package main
 
 import (

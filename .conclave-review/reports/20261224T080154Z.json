@@ -1,0 +1,14 @@
+{
+  "runAt": "2026-12-24T08:01:54.7551901Z",
+  "commitSubject": "staged changes",
+  "findings": [
+    {
+      "ID": "a7a486b1ab1f7f15",
+      "File": "internal/reporeview/review.go",
+      "DecisionDoc": "0023-repo-review-rag-pipeline-built.md",
+      "Section": "Decision",
+      "Description": "CLIReviewer now passes the prompt through stdin using `-`, changing the recorded invocation pattern that passes the prompt as the final command-line argument.",
+      "dismissed": false
+    }
+  ]
+}

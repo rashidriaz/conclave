@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Decisions and architecture
+    url: https://github.com/rashidriaz/conclave/tree/develop/docs/decisions
+    about: Check whether this is already covered by a recorded decision before filing.

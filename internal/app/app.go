@@ -2,14 +2,15 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"sync"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"conclave/internal/clog"
 	"conclave/internal/config"
 	"conclave/internal/db"
 )
@@ -19,6 +20,8 @@ import (
 // ~/.config/conclave/config.yaml on Linux or
 // %AppData%\conclave\config.yaml on Windows.
 const configFileName = "config.yaml"
+
+var log = clog.New(os.Stderr, "wails-app")
 
 // App struct
 type App struct {
@@ -48,33 +51,33 @@ func (a *App) Startup(ctx context.Context) {
 
 	configDir, err := os.UserConfigDir()
 	if err != nil {
-		log.Printf("startup: resolve user config dir: %v", err)
+		log.Error("startup: resolve user config dir", err)
 		return
 	}
 	cfg, err := config.Load(filepath.Join(configDir, "conclave", configFileName))
 	if err != nil {
-		log.Printf("startup: load config: %v", err)
+		log.Error("startup: load config", err)
 		return
 	}
 	if cfg.Database.URL == "" {
-		log.Printf("startup: database.url not set (config file or CONCLAVE_DATABASE_URL); see docs/decisions/0015-native-postgres-required-dependency.md")
+		log.Error("startup: database.url not set", errors.New("config file or CONCLAVE_DATABASE_URL required"))
 		return
 	}
 
 	pool, err := db.Connect(ctx, cfg.Database.URL)
 	if err != nil {
-		log.Printf("startup: connect to postgres: %v", err)
+		log.Error("startup: connect to postgres", err)
 		return
 	}
 
 	if err := db.EnsureVectorExtension(ctx, pool); err != nil {
-		log.Printf("startup: %v", err)
+		log.Error("startup: ensure vector extension", err)
 		pool.Close()
 		return
 	}
 
 	if err := db.Migrate(ctx, pool); err != nil {
-		log.Printf("startup: migrate: %v", err)
+		log.Error("startup: migrate", err)
 		pool.Close()
 		return
 	}

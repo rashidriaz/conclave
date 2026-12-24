@@ -5,6 +5,34 @@ Task-level tracker. For the "why" behind any decision here, read
 rationale. Update both on every meaningful step; any session can resume from
 these two files alone, without reading chat history.
 
+## Task tracking: Notion, not GitHub Issues (as of CV-18)
+
+Tickets live in the Notion "Conclave" project's Tickets database, id
+`CV-<n>`. PRs #21-#31 predate the switch and keep their GitHub-issue
+branch names (grandfathered — see CONTEXT.md "Task tracking switched to
+Notion"). Every ticket from CV-18 on is created in Notion, not GitHub.
+
+| CV-id | Title | GH issue/PR | Status |
+|-------|-------|--------------|--------|
+| CV-1 | Branch protection rulesets | #1 / PR #30 | In Review |
+| CV-2 | PROGRESS.md and CONTEXT.md | — / PR #31 | In Review |
+| CV-3 | DB foundation | #2 / PR #22 | In Review |
+| CV-4 | Decision 0008: pgvector gate blocker | #2 / PR #23 | In Review |
+| CV-5 | Decision 0009: pgvector bundle verification | #2 / PR #24 | In Review |
+| CV-6 | Decision 0010: pgvector further research | #2 / PR #25 | In Review |
+| CV-7 | Decision 0011: pgvector CI build | #2 / PR #26 | In Review |
+| CV-8 | Subprocess supervisor core | #3 / PR #27 | In Review |
+| CV-9 | HTTP+SSE API | #4 / PR #28 | In Review |
+| CV-10 | Frontend rebuild (component library first) | #5 / — | In Progress |
+| CV-11 | Git worktree integration | #6 / PR #29 | In Review |
+| CV-12 | Phase 6 | #7 / — | Backlog |
+| CV-13 | Phase 7 | #8 / — | Backlog |
+| CV-14 | Phase 8 | #9 / — | Backlog |
+| CV-15 | Phase 9 | #10 / — | Backlog |
+| CV-16 | Phase 10 | #11 / — | Backlog |
+| CV-17 | Pre-commit/pre-push hooks + conventions | #20 / PR #21 | Done (merged) |
+| CV-18 | Switch ticket tracking to Notion | — | In Progress |
+
 ## Backend phases (stacked PR chain, open, awaiting review)
 
 Review/merge top to bottom; GitHub auto-retargets the next PR to `develop`
@@ -20,7 +48,9 @@ once you delete a merged branch (see CONTEXT.md "PR stacking").
 | #27 | `feat/3-subprocess-core` | open |
 | #28 | `feat/4-http-sse-api` | open |
 | #29 | `feat/6-git-worktree` | open |
-| #30 | `docs/1-branch-protection-rulesets` | open (not applied — GitHub Pro/public still blocked, Issue #1) |
+| #30 | `docs/1-branch-protection-rulesets` | open (not applied — GitHub Pro/public still blocked, CV-1) |
+| #31 | `docs/1-progress-and-context-files` | open |
+| CV-18 | `chore/CV-18-notion-ticket-tracking` | open |
 | #21 | `chore/20-pre-commit-pre-push-hooks` | merged |
 
 Not wired up yet (flagged in their own PRs): `internal/git` and the SSE
@@ -37,8 +67,8 @@ per component, theme, screenshots in PR body, no big PR).
 
 | Step | What | PR | Status |
 |------|------|----|--------|
-| F1 | Scaffold `frontend/`: Vite+React+TS, ESLint (strict), Prettier | — | not started |
-| F2 | Vitest + React Testing Library + Storybook, wired to CI | — | not started |
+| F1 | Scaffold `frontend/`: Vite+React+TS, ESLint (strict), Prettier | — | in progress (WIP stashed, not yet committed — Phase 0 already scaffolded `frontend/` as a Wails default app; adding tooling on top, not replacing it) |
+| F2 | Vitest + React Testing Library + Storybook, wired to CI | — | in progress (Vitest+RTL done in the same WIP; Storybook not started) |
 | F3 | Centralized theme tokens, light/dark/system modes | — | not started |
 | F4 | Component: Button | — | not started |
 | F5+ | Remaining primitives (one PR each — see CONTEXT.md "Component list") | — | not started |

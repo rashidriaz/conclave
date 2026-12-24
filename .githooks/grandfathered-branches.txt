@@ -1,0 +1,29 @@
+# Branches opened before the Notion CV-<id> switch (see docs/decisions and
+# .githooks/lib/rules.sh), kept on their original bare <type>/<issue>-<slug>
+# name rather than renamed. This list is the only thing that exempts a
+# branch from the CV-<id> pattern - checkBranchName no longer accepts any
+# bare-digit branch name, only one listed here by exact name.
+#
+# Do not add a new branch to this list: every branch from here on gets a
+# real CV-<id>. This list only grows if a pre-existing legacy branch is
+# somehow still open and was missed below - it should not grow otherwise.
+chore/20-pre-commit-pre-push-hooks
+chore/43-frontend-docs-and-pr-consolidation
+docs/1-branch-protection-rulesets
+docs/1-progress-and-context-files
+docs/1-readme-changelog-coordination
+docs/2-pgvector-bundle-verification
+docs/2-pgvector-ci-build-decision
+docs/2-pgvector-further-research
+docs/2-pgvector-gate-blocker
+feat/2-db-foundation
+feat/3-subprocess-core
+feat/30-orchestration-screen
+feat/31-run-detail-screens
+feat/32-roles-screen
+feat/33-secrets-screen
+feat/34-settings-screen
+feat/35-pr-reviews-screens
+feat/4-http-sse-api
+feat/48-wire-app-navigation
+feat/6-git-worktree

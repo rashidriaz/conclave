@@ -95,6 +95,28 @@ ticket-status variant, Card needs a ticket-row variant - then add anything
 else a later screen export turns out to need. Don't build a variant
 speculatively for a screen that has no export yet.
 
+## Task tracking switched to Notion (2026-12-22, ticket CV-18)
+
+User's explicit instruction: track tasks in Notion, not GitHub Issues.
+Created a Notion project page "Conclave" with a "Tickets" database
+(unique ID property prefixed `CV`, e.g. `CV-11`). Full ticket list and
+current `CV-<id>` <-> GitHub-issue/PR mapping lives in PROGRESS.md.
+
+- Every new branch, commit, and PR title uses `CV-<id>` from here on -
+  see `docs/branch-and-commit-conventions.md` and `.githooks/lib/rules.sh`
+  / `.githooks/commit-msg` (both updated to require it).
+- PRs #21-#31, already open before this switch, are **grandfathered**:
+  left on their bare `<type>/<issue>-<slug>` GitHub-issue branch names,
+  not renamed. Renaming them again would re-trigger GitHub's
+  auto-close-on-branch-rename/delete behavior (hit once already this
+  session) and re-break the PR stack built in "PR stacking" above, for
+  no benefit - they're already correctly ticketed by their GitHub issue
+  number. The hooks accept both forms: `CV-[0-9]+` or a bare `[0-9]+`
+  immediately after the branch's `<type>/`.
+- Reason for Notion over GitHub Issues going forward: user's explicit
+  choice this session, no further rationale given - don't second-guess
+  it, just follow the convention above for every new ticket.
+
 ## Session scope split (2026-12-22)
 
 Per the user's request, a second Claude session is now working backend/

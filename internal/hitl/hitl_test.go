@@ -2,7 +2,6 @@ package hitl
 
 import (
 	"context"
-	"os"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -10,39 +9,12 @@ import (
 	"conclave/internal/db"
 )
 
-const pgvectorDirEnvVar = "CONCLAVE_PGVECTOR_DIR"
-
-// setupRun provisions a real embedded Postgres with every migration
-// applied and one run row to attach approval requests to. Skips (not
-// fails) without CONCLAVE_PGVECTOR_DIR, same as internal/retrieval's
-// tests - migration 0002 needs the pgvector extension to apply at all,
-// even for a table that has nothing to do with vectors.
+// setupRun connects to a native Postgres with every migration applied and
+// one run row to attach approval requests to. Skips (not fails) without a
+// test database configured - see db.TestPool.
 func setupRun(t *testing.T) (*pgxpool.Pool, string) {
-	t.Helper()
-	if os.Getenv(pgvectorDirEnvVar) == "" {
-		t.Skipf("%s not set; point it at a CI-built pgvector extension to run this test", pgvectorDirEnvVar)
-	}
-
+	pool := db.TestPool(t)
 	ctx := context.Background()
-	instance, err := db.Start(t.TempDir())
-	if err != nil {
-		t.Fatalf("start embedded postgres: %v", err)
-	}
-	t.Cleanup(func() { instance.Stop() })
-
-	if err := db.InstallExtension(instance.BinariesPath(), os.Getenv(pgvectorDirEnvVar)); err != nil {
-		t.Fatalf("install pgvector extension: %v", err)
-	}
-
-	pool, err := instance.Pool(ctx)
-	if err != nil {
-		t.Fatalf("open pool: %v", err)
-	}
-	t.Cleanup(pool.Close)
-
-	if err := db.Migrate(ctx, pool); err != nil {
-		t.Fatalf("migrate: %v", err)
-	}
 
 	var projectID string
 	if err := pool.QueryRow(ctx, `INSERT INTO projects (name) VALUES ($1) RETURNING id`, "hitl-test").Scan(&projectID); err != nil {

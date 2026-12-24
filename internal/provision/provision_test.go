@@ -89,6 +89,27 @@ func TestProvisionOnlyChecksRequestedCLIs(t *testing.T) {
 	}
 }
 
+func TestDetectPostgresFindsAFakePsqlOnPATH(t *testing.T) {
+	dir := t.TempDir()
+	writeFakeCLI(t, dir, "psql", "psql (PostgreSQL) 17.2")
+	t.Setenv("PATH", dir)
+
+	version, found, versionOK := DetectPostgres(context.Background())
+	if !found {
+		t.Fatal("expected to find the fake psql on PATH")
+	}
+	if !versionOK {
+		t.Fatalf("version %q should satisfy the pinned major version", version)
+	}
+}
+
+func TestDetectPostgresReportsNotFoundWhenAbsent(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	if _, found, _ := DetectPostgres(context.Background()); found {
+		t.Fatal("expected not to find psql when PATH has no such binary")
+	}
+}
+
 func TestCheckWSLDistroIsAlwaysTrueOffWindows(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("this assertion is about non-Windows behavior")

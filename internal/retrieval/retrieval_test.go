@@ -2,7 +2,6 @@ package retrieval
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 
@@ -12,40 +11,11 @@ import (
 	"conclave/internal/db"
 )
 
-const pgvectorDirEnvVar = "CONCLAVE_PGVECTOR_DIR"
-
-// setupPool provisions a real embedded Postgres with pgvector and every
-// migration applied, skipping the test (not failing it) when no CI-built
-// pgvector extension is available - the same pattern internal/db/db_test.go
-// uses for its own pgvector-dependent test.
+// setupPool connects to a native Postgres with pgvector and every migration
+// applied, skipping the test (not failing it) when no test database is
+// configured - see db.TestPool.
 func setupPool(t *testing.T) *pgxpool.Pool {
-	t.Helper()
-	pgvectorDir := os.Getenv(pgvectorDirEnvVar)
-	if pgvectorDir == "" {
-		t.Skipf("%s not set; point it at a CI-built pgvector extension to run this test", pgvectorDirEnvVar)
-	}
-
-	ctx := context.Background()
-	instance, err := db.Start(t.TempDir())
-	if err != nil {
-		t.Fatalf("start embedded postgres: %v", err)
-	}
-	t.Cleanup(func() { instance.Stop() })
-
-	if err := db.InstallExtension(instance.BinariesPath(), pgvectorDir); err != nil {
-		t.Fatalf("install pgvector extension: %v", err)
-	}
-
-	pool, err := instance.Pool(ctx)
-	if err != nil {
-		t.Fatalf("open pool: %v", err)
-	}
-	t.Cleanup(pool.Close)
-
-	if err := db.Migrate(ctx, pool); err != nil {
-		t.Fatalf("migrate: %v", err)
-	}
-	return pool
+	return db.TestPool(t)
 }
 
 func insertProject(t *testing.T, pool *pgxpool.Pool, name string) string {

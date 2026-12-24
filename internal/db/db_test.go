@@ -2,52 +2,19 @@ package db
 
 import (
 	"context"
-	"os"
 	"slices"
 	"testing"
 
 	"github.com/pgvector/pgvector-go"
 )
 
-// pgvectorDirEnvVar points this test at a CI-built pgvector extension
-// (vector.<so|dll|dylib>, vector.control, sql/*.sql, as produced by
-// .github/workflows/pgvector-build.yml). Without it, there is no pgvector
-// to install on a clean machine and the test skips rather than failing on
-// migration 0002's CREATE EXTENSION.
-const pgvectorDirEnvVar = "CONCLAVE_PGVECTOR_DIR"
-
-// TestMigrateAndEmbeddingRoundTrip provisions a real embedded Postgres,
-// applies all migrations, and confirms pgvector actually round-trips an
-// embedding column. It is the Phase 1 gate check from Issue #2 made
-// executable: if pgvector isn't usable on this machine, this test fails.
+// TestMigrateAndEmbeddingRoundTrip applies all migrations against a native
+// Postgres and confirms pgvector actually round-trips an embedding column.
+// It is the Phase 1 gate check from Issue #2 made executable: if pgvector
+// isn't usable, this test fails.
 func TestMigrateAndEmbeddingRoundTrip(t *testing.T) {
-	pgvectorDir := os.Getenv(pgvectorDirEnvVar)
-	if pgvectorDir == "" {
-		t.Skipf("%s not set; point it at a CI-built pgvector extension to run this test", pgvectorDirEnvVar)
-	}
-
+	pool := TestPool(t)
 	ctx := context.Background()
-	dataDir := t.TempDir()
-
-	instance, err := Start(dataDir)
-	if err != nil {
-		t.Fatalf("start embedded postgres: %v", err)
-	}
-	t.Cleanup(func() { instance.Stop() })
-
-	if err := InstallExtension(instance.BinariesPath(), pgvectorDir); err != nil {
-		t.Fatalf("install pgvector extension: %v", err)
-	}
-
-	pool, err := instance.Pool(ctx)
-	if err != nil {
-		t.Fatalf("open pool: %v", err)
-	}
-	t.Cleanup(pool.Close)
-
-	if err := Migrate(ctx, pool); err != nil {
-		t.Fatalf("migrate: %v", err)
-	}
 
 	var projectID string
 	if err := pool.QueryRow(ctx,

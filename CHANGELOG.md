@@ -11,6 +11,10 @@ rewrites the other's entries.
 
 ## Backend
 
+- CV-45 — backend documentation restructure: `docs/backend/` (one subfolder per `internal/`
+  module, `pkg/` for shared packages) and `docs/observability/` (one file per dashboard,
+  separate Prometheus/Loki files). Merged with, rather than overwrote, the pre-existing Phase 0
+  `docs/backend/README.md` content (feature-boundary rule, Go conventions).
 - CV-44 — backend PR/ticket consolidation (see [decision 0017](docs/decisions/0017-backend-pr-ticket-consolidation.md)):
   closed PRs #22-#31 (pre-CV-18 issue-numbered), recreated as #82/#83/#85-#92 carrying CV-1
   through CV-9 and CV-11. Same content, branches kept. Directed by the user overnight, confirmed

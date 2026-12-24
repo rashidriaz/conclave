@@ -13,7 +13,8 @@ import {
 } from "../../components/Table/Table";
 import "./OrchestrationScreen.css";
 
-export type RunStatus = "running" | "needs review" | "queued" | "failed" | "done" | "cancelled" | "manual";
+export type RunStatus =
+  "running" | "needs review" | "queued" | "failed" | "done" | "cancelled" | "manual";
 
 const STATUS_VARIANT: Record<RunStatus, BadgeVariant> = {
   running: "info",
@@ -133,7 +134,13 @@ export function OrchestrationScreen({
   function confirmSpawn() {
     const isManual = spawnMode === "manual";
     const isPlaybook = spawnMode === "playbook";
-    const agentName = isManual ? "Unassigned" : isPlaybook ? "Playbook" : spawnAgent === "claude" ? "Claude" : "Codex";
+    const agentName = isManual
+      ? "Unassigned"
+      : isPlaybook
+        ? "Playbook"
+        : spawnAgent === "claude"
+          ? "Claude"
+          : "Codex";
     const task = isPlaybook ? spawnPlaybook : spawnTask;
     const hitlNote = isManual ? "" : spawnHitlOn ? "" : " · HITL off";
     const newRun: AgentRun = {
@@ -297,7 +304,10 @@ export function OrchestrationScreen({
               <div className="orchestration__graph-tasks">
                 {activeGraph.tasks.map((t) => (
                   <div key={t.label} className="orchestration__graph-row">
-                    <div className="orchestration__graph-task" style={{ opacity: t.hasLink ? 1 : 0.7 }}>
+                    <div
+                      className="orchestration__graph-task"
+                      style={{ opacity: t.hasLink ? 1 : 0.7 }}
+                    >
                       <Avatar name={t.agentName} size="sm" />
                       <div>
                         <div className="orchestration__graph-task-label">{t.label}</div>
@@ -412,7 +422,9 @@ export function OrchestrationScreen({
 
           {spawnMode === "pair" && (
             <div className="orchestration__field">
-              <div className="orchestration__field-label">Agent — becomes this task's implementer</div>
+              <div className="orchestration__field-label">
+                Agent — becomes this task's implementer
+              </div>
               <div className="orchestration__mode-row">
                 <button
                   type="button"
@@ -449,7 +461,10 @@ export function OrchestrationScreen({
               onChange={(e) => {
                 setSpawnPlaybook(e.target.value);
               }}
-              options={playbookOptions.map((p) => ({ value: p.name, label: `${p.name} — ${p.specialist}` }))}
+              options={playbookOptions.map((p) => ({
+                value: p.name,
+                label: `${p.name} — ${p.specialist}`,
+              }))}
             />
           )}
 

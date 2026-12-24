@@ -121,43 +121,28 @@ export. Proceeding anyway, generic-components-first — see CONTEXT.md
 "Frontend build order" for why and for the exact rule set (tests+Storybook
 per component, theme, screenshots in PR body, no big PR).
 
+**PR convention changed overnight (see `docs/decisions/`)**: one PR per Notion
+CV-<id>, not one PR per component/step. The old per-step PRs below (#33-#67)
+were closed and replaced by 7 consolidated PRs (#73-#79), same content,
+branches reused. Table collapsed to match.
+
 | Step | What | PR | Status |
 |------|------|----|--------|
-| F1 | Scaffold `frontend/`: Vite+React+TS, ESLint (strict), Prettier | PR #33 | open — adds tooling on top of Phase 0's existing Wails-generated `frontend/` app, does not replace it |
-| F2 | Vitest + React Testing Library + Storybook (a11y + docs addons) | PR #33, #34 | open |
-| F3 | Centralized theme tokens, light/dark/system modes | PR #35 | open |
-| F4 | Component: Button (tests + stories + screenshot) | PR #36 | open |
-| F5 | Component: Input (tests + stories + screenshot) | PR #38 | open |
-| F6 | Component: Checkbox (CV-24) | PR #45 | open |
-| F7 | Component: Textarea (CV-24) | PR #46 | open |
-| F8 | Component: RadioGroup (CV-24) | PR #47 | open |
-| F9 | Component: Select (CV-24) | PR #48 | open |
-| F10 | Component: Search (CV-24) | PR #49 | open — **CV-24 complete** |
-| F11 | Component: Badge (CV-25) | PR #50 | open |
-| F12 | Component: Alert (CV-25) | PR #51 | open |
-| F13 | Component: Tooltip (CV-25) | PR #52 | open |
-| F14 | Component: Toast (CV-25) | PR #53 | open |
-| F15 | Component: Modal (CV-25) | PR #54 | open — **CV-25 complete** |
-| F16 | Component: Avatar (CV-26) | PR #55 | open |
-| F17 | Components: Spinner + ProgressBar (CV-26) | PR #56 | open |
-| F18 | Component: Card (CV-26) | PR #57 | open |
-| F19 | Component: Tabs (CV-26) | PR #58 | open |
-| F20 | Component: EmptyState (CV-26) | PR #59 | open |
-| F21 | Component: FilterPills (CV-26) | PR #60 | open |
-| F22 | Component: Pagination (CV-26) | PR #61 | open |
-| F23 | Component: AgentChip (CV-26) | PR #62 | open |
-| F24 | Component: Table/TableRow (CV-26) | PR #63 | open |
-| F25 | Component: SidebarNav (CV-26) | PR #64 | open |
-| F26 | Screen: Sidebar + Tickets / Main (CV-27) | PR #65 | open |
-| F27 | Screen: Planning (CV-28) | PR #66 | open |
-| F28+ | Remaining screen-porting tickets (CV-29 through CV-35) | — | not started |
+| F1 | CV-10: tooling (ESLint/Prettier/Vitest/Storybook), theme tokens, Button, Input | PR #73 | open |
+| F2 | CV-24: Core form components (Checkbox, Textarea, RadioGroup, Select, Search) | PR #74 | open — **complete** |
+| F3 | CV-25: Feedback components (Badge, Alert, Tooltip, Toast, Modal) | PR #75 | open — **complete** |
+| F4 | CV-26: Data-display components (Avatar, Spinner/ProgressBar, Card, Tabs, EmptyState, FilterPills, Pagination, AgentChip, Table/TableRow, SidebarNav) | PR #76 | open — **complete** |
+| F5 | Screen: Sidebar + Tickets / Main (CV-27) | PR #77 | open |
+| F6 | Screen: Planning (CV-28) | PR #78 | open |
+| F7 | Screen: Document Graph (CV-29) | PR #79 | open |
+| F8+ | Remaining screen-porting tickets (CV-30 through CV-35) | — | not started |
 
-Stack order: #33 (scaffold) -> #34 (Storybook) -> #35 (theme) -> #36
-(Button) -> #38 (Input), each based on the previous. Per-PR granularity:
-one component (occasionally two) per PR, never a batch. Next component
-not yet chosen - see CONTEXT.md "Component list" for the candidate set.
-| L1+ | Layout components (AppShell, PageHeader, Grid/Stack) | — | not started |
-| P1+ | Pages — not started until all of F/L land | — | not started |
+Stack order: #73 (CV-10) -> #74 (CV-24) -> #75 (CV-25) -> #76 (CV-26) -> #77
+(CV-27) -> #78 (CV-28) -> #79 (CV-29), each based on the previous. Going
+forward, one PR per ticket (a ticket needing both docs and implementation
+gets two PRs sharing that CV-<id>).
+(Layout and pages are no longer separate phases: `AppShell` landed with F5/CV-27,
+and each screen-porting ticket F5+ delivers its own screen/page directly.)
 
 Update this table's Status column as each step's PR opens
 (`open`/`in review`/`merged`) — don't wait for a full write-up, one word is

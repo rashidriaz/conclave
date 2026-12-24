@@ -1,0 +1,119 @@
+# Conclave context log
+
+Every decision and standing rule that governs how this repo is worked on,
+in the order they were made. This file is authoritative — if chat history
+and this file disagree, this file wins. Append new entries at the bottom;
+never delete a past entry, superseded ones get a `(superseded by ...)` note
+instead.
+
+## Workflow
+
+- `main` = release branch, `develop` = integration branch. Neither ever
+  takes a direct push — always a PR. Enforced locally by
+  `.githooks/pre-push` leg 1; a server-side backstop is defined in
+  `.github/rulesets/{main,develop}.json` but can't be applied yet (GitHub
+  Pro/public required on rulesets API, 403 on Free+private — Issue #1).
+- Every PR traces to a filed GitHub Issue. Phases 1-10 are Issues #2-#11;
+  the hooks/convention work is Issue #20; the ruleset definitions are
+  Issue #1.
+- Attribution: use the repo owner's own GitHub user for every commit/PR.
+  **Never** add an AI co-author line to any commit or PR in this repo.
+- Branch/commit/PR naming: `<type>/<issue>-<slug>` for branches,
+  `<type>(<scope>)[!]: #<issue> <subject>` for commits and PR titles.
+  Full rule set in `docs/branch-and-commit-conventions.md`, enforced by
+  `.githooks/` (run `scripts/setup-hooks.sh` once per clone). Never
+  `--no-verify` a real failure — fix it or fix the hook.
+- GitHub Actions **does** work on the Free plan for a private repo —
+  confirmed, `pgvector-build.yml` has run and passed repeatedly. Only
+  server-side branch protection/rulesets are Free-tier-blocked.
+
+## PR stacking (2026-12-22)
+
+When several PRs are open at once, retarget each one's `base` to the
+previous PR's head branch instead of all pointing at `develop`, so GitHub
+shows them as one ordered stack and review happens top-to-bottom in the
+intended order. `git diff` on a PR is always computed from the merge-base
+forward, so retargeting to a sibling/ancestor branch never changes what the
+diff shows as long as a real common ancestor exists — safe to do purely for
+review ordering, not just real code dependencies.
+
+Current backend stack, in review order: #23 -> #24 -> #25 -> #26 (decision
+docs 0008-0011) -> #22 (db foundation) -> #27 (subprocess core) -> #28
+(HTTP/SSE API) -> #29 (git worktree). #30 (ruleset defs) is its own
+single-PR stack off `develop` - unrelated to the backend chain.
+
+As each PR merges, delete its branch - GitHub auto-retargets the next PR
+in the stack to `develop`. Don't delete out of order; it breaks the chain
+for PRs further up.
+
+## Frontend build order (2026-12-22, supersedes default top-down approach)
+
+User's explicit instruction: build the **generic component library before
+any page**. Rules:
+
+1. **Components first.** Every generic/reusable UI primitive (Button,
+   Input, Card, etc.) gets built, tested, and reviewed in Storybook before
+   any page-level component exists.
+2. **Every component ships with:**
+   - A complete test suite (Vitest + React Testing Library).
+   - A Storybook story covering its states/variants, so the user can
+     review design and responsiveness visually before it's used anywhere.
+3. **Layouts come after all required primitives, not before.** Once the
+   component set is done, build layout components (AppShell, PageHeader,
+   Grid/Stack, etc.) with their own Storybook stories.
+4. **Pages come last**, only once components + layouts are complete. Do
+   not start Phase 4 page work (Issue #5's actual screens) until then.
+5. **Theme is centralized in one place** - a single source of theme
+   tokens (colors, spacing, typography, radii) - with three modes: light,
+   dark, and system-default (follows OS preference). No component may
+   hardcode a color/spacing value outside that central theme file.
+6. **No big PR.** Every step above is its own small PR - one component (or
+   a tight handful) per PR, not a batch.
+7. **Every UI PR's description includes at least one screenshot** of the
+   rendered result (component/story/page), so the user can review design
+   and responsiveness from the PR itself without pulling the branch.
+   Mechanics: run the Storybook dev server locally, screenshot the
+   relevant story via the browser tool, commit the PNG into the PR branch
+   (e.g. under `docs/screenshots/<pr-slug>/`), and reference it in the PR
+   body with the `raw.githubusercontent.com/<owner>/<repo>/<branch>/<path>`
+   URL (works once the branch is pushed; relative paths in a PR body are
+   not reliable).
+8. Reason this order was chosen: the design-canvas export only covers 1 of
+   ~10 screens Issue #5 calls for (see "Design export gap" below), so
+   there's nothing concrete to build *pages* against yet; building the
+   component library first makes that time productive regardless, and
+   gives the user something to review and steer (naming, spacing, theme)
+   before any page locks those decisions in.
+
+### Component list (initial pass, generic/framework-agnostic primitives)
+
+Button, Input, Textarea, Select, Checkbox, Radio, Switch, Badge/Tag, Card,
+Avatar, Tooltip, Modal/Dialog, Tabs, Table, Spinner/Loader,
+Toast/Notification. Derive variants actually needed for the one real
+design export (`Main.dc.html`, "Ticket Board") first - e.g. Badge needs a
+ticket-status variant, Card needs a ticket-row variant - then add anything
+else a later screen export turns out to need. Don't build a variant
+speculatively for a screen that has no export yet.
+
+## Session scope split (2026-12-22)
+
+Per the user's request, a second Claude session is now working backend/
+infrastructure in its own git worktree, in parallel with this session.
+This session (the one maintaining these two files as of this entry)
+stays scoped to **frontend/design work only**: Storybook, theme tokens,
+the component pipeline (Button and onward), and anything else under
+`frontend/`. It does not touch backend code (`application/`, `platform/`,
+or `docs/decisions/` for backend topics) - that is the other session's.
+Both sessions update PROGRESS.md/CONTEXT.md so neither steps on the
+other's in-flight work; check the "Backend phases" and "Frontend" tables
+in PROGRESS.md before starting anything that could overlap.
+
+## Design export gap (carried over, still unresolved)
+
+`D:\conclave\design\project\` has only one working export,
+`Main.dc.html` ("Ticket Board"); its own sidebar links to
+`DocGraph.dc.html`, `Orchestration.dc.html`, `PRReviews.dc.html`,
+`Roles.dc.html`, `Secrets.dc.html`, `Settings.dc.html`, none of which
+exist as files, and `canvas.json` confirms only one board is registered.
+This blocks page-level work for every screen but Tickets; it does not
+block the component-library work above.

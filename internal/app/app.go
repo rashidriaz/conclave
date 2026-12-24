@@ -5,19 +5,20 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	"sync"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"conclave/internal/config"
 	"conclave/internal/db"
 )
 
-// databaseURLEnvVar names the native Postgres connection string Conclave
-// connects to (decision 0015: native Postgres is a required but
-// externally-provisioned dependency, no longer managed by Conclave itself).
-// CV-38 (typed configuration) will move this into a proper config file;
-// this env var is the interim wiring.
-const databaseURLEnvVar = "CONCLAVE_DATABASE_URL"
+// configFileName is where Conclave looks for its YAML config, under the
+// OS user config directory (see os.UserConfigDir), e.g.
+// ~/.config/conclave/config.yaml on Linux or
+// %AppData%\conclave\config.yaml on Windows.
+const configFileName = "config.yaml"
 
 // App struct
 type App struct {
@@ -45,13 +46,22 @@ func New() *App {
 func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
 
-	connString := os.Getenv(databaseURLEnvVar)
-	if connString == "" {
-		log.Printf("startup: %s not set; see docs/decisions/0015-native-postgres-required-dependency.md", databaseURLEnvVar)
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		log.Printf("startup: resolve user config dir: %v", err)
+		return
+	}
+	cfg, err := config.Load(filepath.Join(configDir, "conclave", configFileName))
+	if err != nil {
+		log.Printf("startup: load config: %v", err)
+		return
+	}
+	if cfg.Database.URL == "" {
+		log.Printf("startup: database.url not set (config file or CONCLAVE_DATABASE_URL); see docs/decisions/0015-native-postgres-required-dependency.md")
 		return
 	}
 
-	pool, err := db.Connect(ctx, connString)
+	pool, err := db.Connect(ctx, cfg.Database.URL)
 	if err != nil {
 		log.Printf("startup: connect to postgres: %v", err)
 		return

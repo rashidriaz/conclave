@@ -138,7 +138,17 @@ per component, theme, screenshots in PR body, no big PR).
 | F13 | Component: Tooltip (CV-25) | PR #52 | open |
 | F14 | Component: Toast (CV-25) | PR #53 | open |
 | F15 | Component: Modal (CV-25) | PR #54 | open — **CV-25 complete** |
-| F16+ | CV-26 (Data-display components) | — | not started |
+| F16 | Component: Avatar (CV-26) | PR #55 | open |
+| F17 | Components: Spinner + ProgressBar (CV-26) | PR #56 | open |
+| F18 | Component: Card (CV-26) | PR #57 | open |
+| F19 | Component: Tabs (CV-26) | PR #58 | open |
+| F20 | Component: EmptyState (CV-26) | PR #59 | open |
+| F21 | Component: FilterPills (CV-26) | PR #60 | open |
+| F22 | Component: Pagination (CV-26) | PR #61 | open |
+| F23 | Component: AgentChip (CV-26) | PR #62 | open |
+| F24 | Component: Table/TableRow (CV-26) | PR #63 | open |
+| F25 | Component: SidebarNav (CV-26) | PR #64 | open |
+| F26+ | Screen-porting tickets (CV-27 through CV-35) | — | not started |
 
 Stack order: #33 (scaffold) -> #34 (Storybook) -> #35 (theme) -> #36
 (Button) -> #38 (Input), each based on the previous. Per-PR granularity:

@@ -11,6 +11,13 @@ rewrites the other's entries.
 
 ## Backend
 
+- CV-51 — root Makefile (see [decision 0020](docs/decisions/0020-root-makefile.md)): one entry
+  point for test/test-e2e/run-desktop/run-web/run-native/docker-up/docker-down/migrate/
+  storybook/lint/build, `help` as the default target. New `cmd/migrate` CLI.
+  `test-e2e`/`run-web`/`run-native` stubbed (TODO, non-zero exit) since nothing exists yet for
+  them to run against. Caught and fixed two real bugs while testing it: `build-frontend` failing
+  on a fresh checkout (missing Wails JS bindings) and `help`'s regex silently dropping
+  `test-e2e` from its listing.
 - CV-50 — local integration check (see [decision 0019](docs/decisions/0019-local-integration-check-result.md)):
   merged the frontend tip (PR #100) and backend tip (PR #96) in a scratch worktree, never
   pushed. Clean merge; Go build/vet/test, frontend build/test, and a real Wails binary

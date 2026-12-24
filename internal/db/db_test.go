@@ -56,7 +56,7 @@ func TestMigrateAndEmbeddingRoundTrip(t *testing.T) {
 		t.Fatalf("insert project: %v", err)
 	}
 
-	embedding := make([]float32, 1536)
+	embedding := make([]float32, 384)
 	embedding[0] = 1
 	var requirementID string
 	if err := pool.QueryRow(ctx,
